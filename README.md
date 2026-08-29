@@ -178,6 +178,8 @@ py -3 -m pip --isolated install --user --index-url https://pypi.org/simple --dis
 
 当前环境检查结果为 CPU 版 PyTorch（`torch=2.8.0+cpu`），因此本地推理会使用 CPU。CPU 运行较慢是正常现象，不代表程序出错。
 
+服务器端使用 `opencv-python-headless`，因为正式流程只进行图像处理和文件读写，不需要 OpenCV 的图形界面组件；这样可以避免 Linux 服务器缺少 `libGL.so.1` 导致 `import cv2` 失败。
+
 当前阶段不部署到云端，使用本地 Flask 服务调试完整流程。入口文件为：
 
 ```text
