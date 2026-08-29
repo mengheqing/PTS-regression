@@ -367,12 +367,12 @@ def index():
 
 @app.route("/cn/")
 def index_cn():
-    return send_from_directory(str(STATIC_DIR), "mobile-test.html")
+    return send_from_directory(str(STATIC_DIR), "index.html")
 
 
 @app.route("/en/")
 def index_en():
-    return send_from_directory(str(STATIC_DIR), "mobile-test.html")
+    return send_from_directory(str(STATIC_DIR), "index.html")
 
 
 @app.route("/mobile-test")
