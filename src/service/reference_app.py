@@ -2,8 +2,6 @@ import os
 import json
 import base64
 import tempfile
-import threading
-import time
 import urllib.request
 import urllib.parse
 import ssl
@@ -13,6 +11,12 @@ from recognize import recognize
 from yolo_recognize import init_yolo_model, yolo_recognize, cleanup_temp_crops, TEMP_CROPS_DIR
 
 app = Flask(__name__, static_folder='static', static_url_path='')
+
+
+@app.before_request
+def cleanup_expired_crops_before_request():
+    """Run cleanup synchronously so the reference service stays single-threaded."""
+    cleanup_temp_crops()
 
 
 @app.route('/')
@@ -139,12 +143,6 @@ def api_reverse_geocode():
     return jsonify({'success': True, 'address': address})
 
 
-def _cleanup_loop():
-    while True:
-        time.sleep(600)
-        cleanup_temp_crops()
-
-
 if __name__ == '__main__':
     base_dir = os.path.dirname(os.path.abspath(__file__))
 
@@ -153,11 +151,15 @@ if __name__ == '__main__':
     )
     init_yolo_model(yolo_model_path)
 
-    cleanup_thread = threading.Thread(target=_cleanup_loop, daemon=True)
-    cleanup_thread.start()
-
     ssl_context = (
         os.path.join(base_dir, 'cert.pem'),
         os.path.join(base_dir, 'key.pem'),
     )
-    app.run(host='0.0.0.0', port=10086, debug=False, ssl_context=ssl_context)
+    app.run(
+        host='0.0.0.0',
+        port=10086,
+        debug=False,
+        threaded=False,
+        processes=1,
+        ssl_context=ssl_context,
+    )

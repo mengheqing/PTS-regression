@@ -36,8 +36,6 @@ import os
 import json
 import base64
 import tempfile
-import threading
-import time
 import urllib.request
 import urllib.parse
 import ssl
@@ -51,8 +49,6 @@ import ssl
 | `json` | 处理 JSON 数据，也就是前后端传递的结构化数据 |
 | `base64` | 把前端传来的 base64 图片字符串还原成真正的图片二进制数据 |
 | `tempfile` | 创建临时文件，用来临时保存上传的图片 |
-| `threading` | 开启后台线程，用于定时清理临时裁剪图片 |
-| `time` | 控制时间间隔，比如每 600 秒清理一次 |
 | `urllib.request` | 向外部网址发送 HTTP 请求 |
 | `urllib.parse` | 拼接网址参数，比如经纬度参数 |
 | `ssl` | 处理 HTTPS 安全连接证书 |
@@ -745,26 +741,15 @@ return jsonify({'success': True, 'address': address})
 
 前端收到后，会把地址显示在首页的城市位置。
 
-## 11. 临时文件清理循环
+## 11. 请求前同步清理临时文件
 
 ```python
-def _cleanup_loop():
-    while True:
-        time.sleep(600)
-        cleanup_temp_crops()
+@app.before_request
+def cleanup_expired_crops_before_request():
+    cleanup_temp_crops()
 ```
 
-这个函数是后台清理任务。
-
-含义是：
-
-1. 永远循环。
-2. 每次先睡眠 600 秒。
-3. 600 秒后调用 `cleanup_temp_crops()`。
-4. 清理过期的 PTS 裁剪图片。
-5. 再继续下一轮。
-
-600 秒就是 10 分钟。
+为了保持参考服务单线程，临时裁剪图片清理改为在每个请求开始前同步执行，不再启动独立的定时线程。
 
 为什么要清理？
 
@@ -844,25 +829,22 @@ init_yolo_model(yolo_model_path)
 
 所以程序启动时先加载一次，后面每次识别直接复用已经加载好的模型。
 
-## 16. 启动后台清理线程
+## 16. 单进程单线程运行
+
+当前参考服务不再启动后台清理线程，Flask 服务使用单进程单线程模式：
 
 ```python
-cleanup_thread = threading.Thread(target=_cleanup_loop, daemon=True)
-cleanup_thread.start()
+app.run(
+    host='0.0.0.0',
+    port=10086,
+    debug=False,
+    threaded=False,
+    processes=1,
+    ssl_context=ssl_context,
+)
 ```
 
-这两行代码启动一个后台线程。
-
-简单理解：
-
-- 主线程负责运行 Flask 网站，接收用户请求。
-- 后台线程负责每 10 分钟清理一次临时裁剪图片。
-
-`target=_cleanup_loop` 表示这个线程要运行 `_cleanup_loop()` 函数。
-
-`daemon=True` 表示这是守护线程。主程序退出时，这个后台线程也会跟着退出。
-
-`cleanup_thread.start()` 表示正式启动这个线程。
+因此同一时间只处理一个 HTTP 请求；后续请求会等待当前请求完成。
 
 ## 17. 配置 HTTPS 证书
 
@@ -896,7 +878,14 @@ key.pem
 ## 18. 启动 Flask 服务
 
 ```python
-app.run(host='0.0.0.0', port=10086, debug=False, ssl_context=ssl_context)
+app.run(
+    host='0.0.0.0',
+    port=10086,
+    debug=False,
+    threaded=False,
+    processes=1,
+    ssl_context=ssl_context,
+)
 ```
 
 这是最后真正启动后端服务器的代码。
@@ -1066,7 +1055,7 @@ YOLO 模型在程序启动时加载一次。
 
 YOLO 裁剪出的 PTS 图片需要短时间保存，因为前端还要访问它们。
 
-所以这些裁剪图不是马上删除，而是放到 `TEMP_CROPS_DIR`，再由后台线程定期清理。
+所以这些裁剪图不是马上删除，而是放到 `TEMP_CROPS_DIR`，再由每次请求开始前的同步清理逻辑处理。
 
 ### 21.5 HTTPS 是为了浏览器权限
 
@@ -1107,7 +1096,7 @@ YOLO 裁剪出的 PTS 图片需要短时间保存，因为前端还要访问它�
 | 修改 YOLO 模型路径 | `app.py` 中的 `yolo_model_path` |
 | 修改服务端口 | `app.py` 中的 `port=10086` |
 | 修改定位接口 | `app.py` 中的 `/api/reverse-geocode` 部分 |
-| 修改临时裁剪图清理规则 | `yolo_recognize.py` 和 `app.py` 的 `_cleanup_loop()` |
+| 修改临时裁剪图清理规则 | `yolo_recognize.py` 和 `app.py` 的 `before_request` 清理函数 |
 
 ## 24. 小结
 

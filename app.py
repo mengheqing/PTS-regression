@@ -1,4 +1,4 @@
-"""Local Flask web application for the PTS RI/concentration pipeline.
+"""Single-threaded local Flask web application for the PTS RI/concentration pipeline.
 
 This is intentionally a local-debug server. It does not require the cloud
 deployment, TLS certificates, reverse geocoding credentials, or the old binary
@@ -7,9 +7,10 @@ launches the two project inference scripts in sequence:
 
     uploaded photo -> YOLO11n-OBB -> ConvNeXt-Tiny 5-fold -> RI/CFU results
 
-The browser polls the job endpoint and displays the backend process messages
-while the two scripts are running. The Flask process and every job also write
-UTF-8 text logs under ``D:\\PTS-regression\\logs`` or the job directory.
+The upload request runs one job synchronously in the single Flask server
+thread. The browser can still read the final job status and artifacts through
+the job endpoint. The Flask process and every job also write UTF-8 text logs
+under ``D:\\PTS-regression\\logs`` or the job directory.
 """
 
 from __future__ import annotations
@@ -23,7 +24,6 @@ import logging
 import os
 import subprocess
 import sys
-import threading
 import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -69,8 +69,15 @@ app = Flask(__name__, static_folder=str(STATIC_DIR), static_url_path="")
 app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024
 
 _JOBS: Dict[str, Dict[str, Any]] = {}
-_JOBS_LOCK = threading.Lock()
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
+SINGLE_THREAD_ENV_VARS = (
+    "OMP_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+    "BLIS_NUM_THREADS",
+)
 
 
 def now_text() -> str:
@@ -90,31 +97,28 @@ def append_job_message(job_id: str, text: str) -> None:
     if not message:
         return
     item = {"time": now_text(), "text": message}
-    with _JOBS_LOCK:
-        job = _JOBS.get(job_id)
-        if job is None:
-            return
-        job.setdefault("messages", []).append(item)
-        job["messages"] = job["messages"][-300:]
-        job["updated_at"] = now_text()
-        job_log_path = Path(job["job_log"])
+    job = _JOBS.get(job_id)
+    if job is None:
+        return
+    job.setdefault("messages", []).append(item)
+    job["messages"] = job["messages"][-300:]
+    job["updated_at"] = now_text()
+    job_log_path = Path(job["job_log"])
     with job_log_path.open("a", encoding="utf-8") as log_file:
         log_file.write(f"[{item['time']}] {message}\n")
 
 
 def update_job(job_id: str, **changes: Any) -> None:
-    with _JOBS_LOCK:
-        job = _JOBS.get(job_id)
-        if job is None:
-            return
-        job.update(changes)
-        job["updated_at"] = now_text()
+    job = _JOBS.get(job_id)
+    if job is None:
+        return
+    job.update(changes)
+    job["updated_at"] = now_text()
 
 
 def snapshot_job(job_id: str) -> Optional[Dict[str, Any]]:
-    with _JOBS_LOCK:
-        job = _JOBS.get(job_id)
-        return copy.deepcopy(job) if job is not None else None
+    job = _JOBS.get(job_id)
+    return copy.deepcopy(job) if job is not None else None
 
 
 def artifact_url(job_id: str, path: Path) -> str:
@@ -150,9 +154,13 @@ def run_command(job_id: str, command: List[str], stage: str) -> None:
     """Run one inference script and stream each output line into the job log."""
     append_job_message(job_id, f"开始{stage}：{' '.join(command[1:])}")
     logger.info("Job %s starts %s", job_id, stage)
+    child_env = os.environ.copy()
+    for variable in SINGLE_THREAD_ENV_VARS:
+        child_env[variable] = "1"
     process = subprocess.Popen(
         command,
         cwd=str(PROJECT_ROOT),
+        env=child_env,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
@@ -334,11 +342,10 @@ def create_job(input_bytes: bytes, original_name: str) -> Dict[str, Any]:
         "result": None,
         "error": "",
     }
-    with _JOBS_LOCK:
-        _JOBS[job_id] = job
-    thread = threading.Thread(target=run_job, args=(job_id,), daemon=True)
-    thread.start()
+    _JOBS[job_id] = job
     logger.info("Created local web job %s for %s", job_id, safe_name)
+    run_job(job_id)
+    logger.info("Completed local web job %s synchronously", job_id)
     return job
 
 
@@ -466,4 +473,10 @@ if __name__ == "__main__":
     host = os.getenv("PTS_LOCAL_HOST", "0.0.0.0")
     port = int(os.getenv("PTS_LOCAL_PORT", "10086"))
     logger.info("Starting local Flask server at http://%s:%s", host, port)
-    app.run(host=host, port=port, debug=False, threaded=True)
+    app.run(
+        host=host,
+        port=port,
+        debug=False,
+        threaded=False,
+        processes=1,
+    )
