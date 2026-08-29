@@ -1,0 +1,469 @@
+"""Local Flask web application for the PTS RI/concentration pipeline.
+
+This is intentionally a local-debug server. It does not require the cloud
+deployment, TLS certificates, reverse geocoding credentials, or the old binary
+classification service. Each request creates an isolated job directory and
+launches the two project inference scripts in sequence:
+
+    uploaded photo -> YOLO11n-OBB -> ConvNeXt-Tiny 5-fold -> RI/CFU results
+
+The browser polls the job endpoint and displays the backend process messages
+while the two scripts are running. The Flask process and every job also write
+UTF-8 text logs under ``D:\\PTS-regression\\logs`` or the job directory.
+"""
+
+from __future__ import annotations
+
+import base64
+import copy
+import csv
+import datetime as dt
+import json
+import logging
+import os
+import subprocess
+import sys
+import threading
+import uuid
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from flask import Flask, jsonify, request, send_from_directory
+from werkzeug.utils import secure_filename
+
+
+PROJECT_ROOT = Path(__file__).resolve().parent
+STATIC_DIR = PROJECT_ROOT / "static"
+SCRIPTS_DIR = PROJECT_ROOT / "scripts"
+DETECTION_SCRIPT = SCRIPTS_DIR / "predict&cut&filter&pair.py"
+REGRESSION_SCRIPT = (
+    SCRIPTS_DIR / "evaluate_real_test_set_5fold_ensemble_uncertainty_20260812.py"
+)
+YOLO_MODEL = (
+    PROJECT_ROOT / "models" / "detection" / "yolo11n-obb" / "weights" / "best.pt"
+)
+REGRESSION_MODEL_DIR = (
+    PROJECT_ROOT
+    / "models"
+    / "regression"
+    / "ri_model"
+    / "ConvNeXt-Tiny_5fold_seed37"
+)
+WEB_RUNS_DIR = PROJECT_ROOT / "runs" / "web_jobs"
+LOG_DIR = PROJECT_ROOT / "logs"
+LOG_DIR.mkdir(parents=True, exist_ok=True)
+WEB_RUNS_DIR.mkdir(parents=True, exist_ok=True)
+
+APP_LOG_PATH = LOG_DIR / f"flask_local_{dt.datetime.now():%Y%m%d_%H%M%S}.txt"
+logger = logging.getLogger("pts_regression_local_web")
+logger.setLevel(logging.INFO)
+if not logger.handlers:
+    file_handler = logging.FileHandler(APP_LOG_PATH, encoding="utf-8")
+    file_handler.setFormatter(
+        logging.Formatter("%(asctime)s [%(levelname)s] %(message)s")
+    )
+    logger.addHandler(file_handler)
+
+
+app = Flask(__name__, static_folder=str(STATIC_DIR), static_url_path="")
+app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024
+
+_JOBS: Dict[str, Dict[str, Any]] = {}
+_JOBS_LOCK = threading.Lock()
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
+
+
+def now_text() -> str:
+    return dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def new_job_id() -> str:
+    return f"{dt.datetime.now():%Y%m%d_%H%M%S}_{uuid.uuid4().hex[:8]}"
+
+
+def job_directory(job_id: str) -> Path:
+    return WEB_RUNS_DIR / job_id
+
+
+def append_job_message(job_id: str, text: str) -> None:
+    message = str(text).strip()
+    if not message:
+        return
+    item = {"time": now_text(), "text": message}
+    with _JOBS_LOCK:
+        job = _JOBS.get(job_id)
+        if job is None:
+            return
+        job.setdefault("messages", []).append(item)
+        job["messages"] = job["messages"][-300:]
+        job["updated_at"] = now_text()
+        job_log_path = Path(job["job_log"])
+    with job_log_path.open("a", encoding="utf-8") as log_file:
+        log_file.write(f"[{item['time']}] {message}\n")
+
+
+def update_job(job_id: str, **changes: Any) -> None:
+    with _JOBS_LOCK:
+        job = _JOBS.get(job_id)
+        if job is None:
+            return
+        job.update(changes)
+        job["updated_at"] = now_text()
+
+
+def snapshot_job(job_id: str) -> Optional[Dict[str, Any]]:
+    with _JOBS_LOCK:
+        job = _JOBS.get(job_id)
+        return copy.deepcopy(job) if job is not None else None
+
+
+def artifact_url(job_id: str, path: Path) -> str:
+    relative = path.resolve().relative_to(job_directory(job_id).resolve())
+    return f"/api/jobs/{job_id}/files/{relative.as_posix()}"
+
+
+def find_latest_file(root: Path, filename: str) -> Optional[Path]:
+    if not root.is_dir():
+        return None
+    candidates = list(root.rglob(filename))
+    return max(candidates, key=lambda path: path.stat().st_mtime) if candidates else None
+
+
+def read_json(path: Optional[Path]) -> Dict[str, Any]:
+    if path is None or not path.is_file():
+        return {}
+    try:
+        with path.open("r", encoding="utf-8") as file:
+            value = json.load(file)
+        return value if isinstance(value, dict) else {}
+    except Exception:
+        logger.exception("Cannot read JSON result: %s", path)
+        return {}
+
+
+def read_prediction_rows(path: Path) -> List[Dict[str, str]]:
+    with path.open("r", encoding="utf-8-sig", newline="") as file:
+        return list(csv.DictReader(file))
+
+
+def run_command(job_id: str, command: List[str], stage: str) -> None:
+    """Run one inference script and stream each output line into the job log."""
+    append_job_message(job_id, f"开始{stage}：{' '.join(command[1:])}")
+    logger.info("Job %s starts %s", job_id, stage)
+    process = subprocess.Popen(
+        command,
+        cwd=str(PROJECT_ROOT),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        bufsize=1,
+    )
+    assert process.stdout is not None
+    try:
+        for line in process.stdout:
+            append_job_message(job_id, line.rstrip("\r\n"))
+    finally:
+        process.stdout.close()
+    return_code = process.wait()
+    if return_code != 0:
+        raise RuntimeError(f"{stage} 进程退出，return code={return_code}")
+    append_job_message(job_id, f"{stage}完成。")
+    logger.info("Job %s completed %s", job_id, stage)
+
+
+def select_detection_summary(info: Dict[str, Any]) -> Dict[str, Any]:
+    keys = (
+        "model",
+        "images_total",
+        "images_with_detections",
+        "images_with_pairs",
+        "pairs",
+        "qr_crops",
+        "pts_crops",
+        "decoded_qr",
+        "decode_failures",
+        "device",
+    )
+    return {key: info.get(key, "") for key in keys}
+
+
+def select_regression_summary(info: Dict[str, Any]) -> Dict[str, Any]:
+    keys = (
+        "model",
+        "ensemble",
+        "input_count",
+        "device",
+        "batch_size",
+        "work_curve",
+        "uncertainty",
+    )
+    return {key: info.get(key, "") for key in keys}
+
+
+def run_job(job_id: str) -> None:
+    job = snapshot_job(job_id)
+    if job is None:
+        return
+    job_dir = Path(job["job_dir"])
+    input_path = Path(job["input_path"])
+    detection_root = job_dir / "inference"
+    regression_root = job_dir / "regression"
+    try:
+        update_job(job_id, status="running", stage="detection", progress=5)
+        append_job_message(job_id, "本地任务已启动，准备进行 YOLO11n-OBB 检测。")
+        run_command(
+            job_id,
+            [
+                sys.executable,
+                "-u",
+                str(DETECTION_SCRIPT),
+                "--source",
+                str(input_path),
+                "--model",
+                str(YOLO_MODEL),
+                "--output-root",
+                str(detection_root),
+                "--device",
+                "auto",
+            ],
+            "YOLO11n-OBB 检测、裁剪和配对",
+        )
+        mapping_csv = find_latest_file(detection_root, "qr_pts_mapping.csv")
+        if mapping_csv is None:
+            raise RuntimeError("检测阶段没有生成 qr_pts_mapping.csv。")
+        roi_dir = mapping_csv.parent
+        detection_info_path = find_latest_file(
+            detection_root, "detection_run_info.json"
+        )
+        detection_info = read_json(detection_info_path)
+        update_job(
+            job_id,
+            progress=52,
+            stage="regression",
+            detection=select_detection_summary(detection_info),
+        )
+        append_job_message(job_id, f"已找到 {mapping_csv.name}，开始 ConvNeXt-Tiny 五折 RI 推理。")
+
+        run_command(
+            job_id,
+            [
+                sys.executable,
+                "-u",
+                str(REGRESSION_SCRIPT),
+                "--roi-dir",
+                str(roi_dir),
+                "--mapping-csv",
+                str(mapping_csv),
+                "--models-dir",
+                str(REGRESSION_MODEL_DIR),
+                "--output-root",
+                str(regression_root),
+                "--device",
+                "auto",
+            ],
+            "ConvNeXt-Tiny 五折 RI 和浓度反推",
+        )
+        result_csv = find_latest_file(regression_root, "ri_cfu_predictions.csv")
+        if result_csv is None:
+            raise RuntimeError("回归阶段没有生成 ri_cfu_predictions.csv。")
+        regression_info_path = find_latest_file(
+            regression_root, "inference_run_info.json"
+        )
+        regression_info = read_json(regression_info_path)
+        rows = read_prediction_rows(result_csv)
+        result = {
+            "detection": select_detection_summary(detection_info),
+            "regression": select_regression_summary(regression_info),
+            "predictions": rows,
+            "artifacts": {
+                "input_image": artifact_url(job_id, input_path),
+                "mapping_csv": artifact_url(job_id, mapping_csv),
+                "prediction_csv": artifact_url(job_id, result_csv),
+                "job_log": artifact_url(job_id, Path(job["job_log"])),
+            },
+        }
+        update_job(
+            job_id,
+            status="completed",
+            stage="completed",
+            progress=100,
+            result=result,
+        )
+        append_job_message(job_id, "全部流程完成，网页可以读取 RI 和 CFU/mL 结果。")
+    except Exception as error:
+        logger.exception("Job %s failed", job_id)
+        append_job_message(job_id, f"任务失败：{error}")
+        update_job(
+            job_id,
+            status="failed",
+            stage="failed",
+            progress=100,
+            error=str(error),
+        )
+
+
+def create_job(input_bytes: bytes, original_name: str) -> Dict[str, Any]:
+    if not input_bytes:
+        raise ValueError("上传图片为空。")
+    safe_name = secure_filename(original_name or "input.jpg") or "input.jpg"
+    extension = Path(safe_name).suffix.lower()
+    if extension not in IMAGE_EXTENSIONS:
+        extension = ".jpg"
+    job_id = new_job_id()
+    root = job_directory(job_id)
+    input_dir = root / "input"
+    input_dir.mkdir(parents=True, exist_ok=False)
+    input_path = input_dir / f"input{extension}"
+    input_path.write_bytes(input_bytes)
+    job_log = root / "web_job.txt"
+    job_log.write_text("PTS-regression local web job\n", encoding="utf-8")
+    job = {
+        "job_id": job_id,
+        "status": "queued",
+        "stage": "queued",
+        "progress": 0,
+        "created_at": now_text(),
+        "updated_at": now_text(),
+        "original_name": safe_name,
+        "job_dir": str(root),
+        "input_path": str(input_path),
+        "job_log": str(job_log),
+        "messages": [],
+        "result": None,
+        "error": "",
+    }
+    with _JOBS_LOCK:
+        _JOBS[job_id] = job
+    thread = threading.Thread(target=run_job, args=(job_id,), daemon=True)
+    thread.start()
+    logger.info("Created local web job %s for %s", job_id, safe_name)
+    return job
+
+
+def decode_json_image(data: Dict[str, Any]) -> tuple[bytes, str]:
+    image_value = data.get("image")
+    if not isinstance(image_value, str) or not image_value.strip():
+        raise ValueError("缺少 image 字段。")
+    encoded = image_value.split(",", 1)[1] if "," in image_value else image_value
+    try:
+        return base64.b64decode(encoded, validate=True), "input.jpg"
+    except Exception as error:
+        raise ValueError("base64 图片解码失败。") from error
+
+
+@app.route("/")
+def index():
+    return send_from_directory(str(STATIC_DIR), "index.html")
+
+
+@app.route("/cn/")
+def index_cn():
+    return send_from_directory(str(STATIC_DIR), "index.html")
+
+
+@app.route("/en/")
+def index_en():
+    return send_from_directory(str(STATIC_DIR), "index.html")
+
+
+@app.route("/mobile-test")
+@app.route("/mobile-test/")
+def mobile_test():
+    """Serve the mobile-layout local test page without replacing the main UI."""
+    return send_from_directory(str(STATIC_DIR), "mobile-test.html")
+
+
+@app.route("/mobile-test/en")
+@app.route("/mobile-test/en/")
+def mobile_test_en():
+    """Serve the English variant of the mobile-layout local test page."""
+    return send_from_directory(str(STATIC_DIR), "mobile-test.html")
+
+
+@app.route("/api/health", methods=["GET"])
+def api_health():
+    checks = {
+        "detection_script": DETECTION_SCRIPT.is_file(),
+        "regression_script": REGRESSION_SCRIPT.is_file(),
+        "yolo_model": YOLO_MODEL.is_file(),
+        "regression_model_dir": REGRESSION_MODEL_DIR.is_dir(),
+        "work_curve_fit": (PROJECT_ROOT / "data" / "work_curve" / "work_curve_fit.json").is_file(),
+    }
+    return jsonify(
+        {
+            "success": all(checks.values()),
+            "mode": "local",
+            "checks": checks,
+            "app_log": str(APP_LOG_PATH),
+        }
+    )
+
+
+def submit_prediction_job():
+    try:
+        uploaded = request.files.get("image") or request.files.get("file")
+        if uploaded is not None:
+            input_bytes = uploaded.read()
+            original_name = uploaded.filename or "input.jpg"
+        else:
+            data = request.get_json(silent=True) or {}
+            input_bytes, original_name = decode_json_image(data)
+        job = create_job(input_bytes, original_name)
+    except ValueError as error:
+        return jsonify({"success": False, "error": str(error)}), 400
+    except Exception as error:
+        logger.exception("Cannot create prediction job")
+        return jsonify({"success": False, "error": str(error)}), 500
+
+    return (
+        jsonify(
+            {
+                "success": True,
+                "job_id": job["job_id"],
+                "status": job["status"],
+                "status_url": f"/api/jobs/{job['job_id']}",
+            }
+        ),
+        202,
+    )
+
+
+@app.route("/api/predict-ri", methods=["POST"])
+def api_predict_ri():
+    return submit_prediction_job()
+
+
+@app.route("/api/recognize", methods=["POST"])
+def api_recognize_compatibility():
+    """Compatibility alias for the old page; it now starts the RI job."""
+    return submit_prediction_job()
+
+
+@app.route("/api/jobs/<job_id>", methods=["GET"])
+def api_job_status(job_id: str):
+    job = snapshot_job(job_id)
+    if job is None:
+        return jsonify({"success": False, "error": "任务不存在。"}), 404
+    return jsonify({"success": True, **job})
+
+
+@app.route("/api/jobs/<job_id>/files/<path:filename>", methods=["GET"])
+def api_job_file(job_id: str, filename: str):
+    root = job_directory(job_id)
+    if not root.is_dir():
+        return jsonify({"success": False, "error": "任务不存在。"}), 404
+    return send_from_directory(str(root), filename, as_attachment=False)
+
+
+@app.errorhandler(413)
+def request_too_large(_error):
+    return jsonify({"success": False, "error": "图片不能超过 50 MB。"}), 413
+
+
+if __name__ == "__main__":
+    host = os.getenv("PTS_LOCAL_HOST", "127.0.0.1")
+    port = int(os.getenv("PTS_LOCAL_PORT", "5000"))
+    logger.info("Starting local Flask server at http://%s:%s", host, port)
+    app.run(host=host, port=port, debug=False, threaded=True)

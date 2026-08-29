@@ -1,0 +1,14 @@
+========== YOLO11n-OBB 检测、裁剪、配对开始 ==========
+模型权重：D:\PTS-regression\models\detection\yolo11n-obb\weights\best.pt
+原始照片：D:\PTS-regression\data\raw_images\28c73e25f23c8aaf71d4b454faf53072.jpg
+照片数量：1
+设备：cpu
+conf=0.6, imgsz=1536
+pyzbar 可用：False
+⚠️ 28c73e25f23c8aaf71d4b454faf53072: 候选筛选失败，QR=5→0，PTS=4→4，不进入配对
+========== YOLO11n-OBB 检测、裁剪、配对完成 ==========
+ROI 目录：D:\PTS-regression\runs\candidate_selection_test_20260828\predict_20260828_150044_212071\yolo11n-obb\roi_results
+配对 CSV：D:\PTS-regression\runs\candidate_selection_test_20260828\predict_20260828_150044_212071\yolo11n-obb\roi_results\qr_pts_mapping.csv
+有效 PTS 裁剪图：0
+二维码成功/失败：0/0
+本次耗时（秒）：64.86

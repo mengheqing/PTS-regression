@@ -1,0 +1,17 @@
+========== YOLO11n-OBB 检测、裁剪、配对开始 ==========
+模型权重：D:\PTS-regression\models\detection\yolo11n-obb\weights\best.pt
+原始照片：D:\PTS-regression\runs\web_jobs\20260826_151651_7c116ec6\input\input.jpg
+照片数量：1
+设备：cpu
+conf=0.6, imgsz=1536
+pyzbar 可用：True
+✅ input pair=1: QR idx=0 <-> PTS idx=3, cost=0.961, qr_text=Sample No. 3
+✅ input pair=2: QR idx=1 <-> PTS idx=7, cost=0.964, qr_text=Sample No. 2
+✅ input pair=3: QR idx=2 <-> PTS idx=4, cost=0.973, qr_text=Sample No. 4
+✅ input pair=4: QR idx=5 <-> PTS idx=6, cost=0.967, qr_text=Sample No. 1
+========== YOLO11n-OBB 检测、裁剪、配对完成 ==========
+ROI 目录：D:\PTS-regression\runs\web_jobs\20260826_151651_7c116ec6\inference\predict_20260826_151656_626567\yolo11n-obb\roi_results
+配对 CSV：D:\PTS-regression\runs\web_jobs\20260826_151651_7c116ec6\inference\predict_20260826_151656_626567\yolo11n-obb\roi_results\qr_pts_mapping.csv
+有效 PTS 裁剪图：4
+二维码成功/失败：4/0
+本次耗时（秒）：10.36

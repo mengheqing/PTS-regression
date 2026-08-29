@@ -1,0 +1,18 @@
+{
+  "baseline": "m1_median_l_170",
+  "input_size": {
+    "width": 200,
+    "height": 600
+  },
+  "side_trim_pixels_each": [
+    5,
+    8,
+    10,
+    12,
+    15,
+    20,
+    25,
+    30
+  ],
+  "source_manifest": "D:\\PTS-regression\\experiments\\all10_post_combo_optimization\\run_20260827_102428_211727\\variant_manifest.csv"
+}

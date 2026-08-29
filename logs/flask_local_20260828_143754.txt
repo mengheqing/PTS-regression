@@ -1,0 +1,37 @@
+2026-08-28 14:37:54,321 [INFO] Starting local Flask server at http://127.0.0.1:5000
+2026-08-28 14:38:10,018 [INFO] Created local web job 20260828_143810_0b7dd87c for 28c73e25f23c8aaf71d4b454faf53072.jpg
+2026-08-28 14:38:10,022 [INFO] Job 20260828_143810_0b7dd87c starts YOLO11n-OBB 检测、裁剪和配对
+2026-08-28 14:38:44,995 [INFO] Job 20260828_143810_0b7dd87c completed YOLO11n-OBB 检测、裁剪和配对
+2026-08-28 14:38:45,015 [INFO] Job 20260828_143810_0b7dd87c starts ConvNeXt-Tiny 五折 RI 和浓度反推
+2026-08-28 14:39:17,830 [ERROR] Job 20260828_143810_0b7dd87c failed
+Traceback (most recent call last):
+  File "D:\PTS-regression\app.py", line 249, in run_job
+    run_command(
+  File "D:\PTS-regression\app.py", line 171, in run_command
+    raise RuntimeError(f"{stage} 进程退出，return code={return_code}")
+RuntimeError: ConvNeXt-Tiny 五折 RI 和浓度反推 进程退出，return code=1
+2026-08-28 15:07:50,355 [INFO] Created local web job 20260828_150750_9ea7b06e for 28c73e25f23c8aaf71d4b454faf53072.jpg
+2026-08-28 15:07:50,358 [INFO] Job 20260828_150750_9ea7b06e starts YOLO11n-OBB 检测、裁剪和配对
+2026-08-28 15:10:01,321 [INFO] Job 20260828_150750_9ea7b06e completed YOLO11n-OBB 检测、裁剪和配对
+2026-08-28 15:10:01,343 [INFO] Job 20260828_150750_9ea7b06e starts ConvNeXt-Tiny 五折 RI 和浓度反推
+2026-08-28 15:10:37,450 [INFO] Job 20260828_150750_9ea7b06e completed ConvNeXt-Tiny 五折 RI 和浓度反推
+2026-08-28 15:31:02,265 [INFO] Created local web job 20260828_153102_1dcbc32f for 28c73e25f23c8aaf71d4b454faf53072.jpg
+2026-08-28 15:31:02,269 [INFO] Job 20260828_153102_1dcbc32f starts YOLO11n-OBB 检测、裁剪和配对
+2026-08-28 15:31:20,368 [INFO] Job 20260828_153102_1dcbc32f completed YOLO11n-OBB 检测、裁剪和配对
+2026-08-28 15:31:20,388 [INFO] Job 20260828_153102_1dcbc32f starts ConvNeXt-Tiny 五折 RI 和浓度反推
+2026-08-28 15:31:36,420 [INFO] Job 20260828_153102_1dcbc32f completed ConvNeXt-Tiny 五折 RI 和浓度反推
+2026-08-28 20:55:02,516 [INFO] Created local web job 20260828_205502_abb6d397 for 20260828205320_15_202.jpg
+2026-08-28 20:55:02,520 [INFO] Job 20260828_205502_abb6d397 starts YOLO11n-OBB 检测、裁剪和配对
+2026-08-28 20:55:33,536 [INFO] Job 20260828_205502_abb6d397 completed YOLO11n-OBB 检测、裁剪和配对
+2026-08-28 20:55:33,560 [INFO] Job 20260828_205502_abb6d397 starts ConvNeXt-Tiny 五折 RI 和浓度反推
+2026-08-28 20:56:13,513 [INFO] Job 20260828_205502_abb6d397 completed ConvNeXt-Tiny 五折 RI 和浓度反推
+2026-08-28 20:57:22,956 [INFO] Created local web job 20260828_205722_151264f4 for 20260828205639_16_202.jpg
+2026-08-28 20:57:22,960 [INFO] Job 20260828_205722_151264f4 starts YOLO11n-OBB 检测、裁剪和配对
+2026-08-28 20:57:48,582 [INFO] Job 20260828_205722_151264f4 completed YOLO11n-OBB 检测、裁剪和配对
+2026-08-28 20:57:48,605 [INFO] Job 20260828_205722_151264f4 starts ConvNeXt-Tiny 五折 RI 和浓度反推
+2026-08-28 20:58:22,524 [INFO] Job 20260828_205722_151264f4 completed ConvNeXt-Tiny 五折 RI 和浓度反推
+2026-08-28 21:24:19,065 [INFO] Created local web job 20260828_212419_96fce2ce for 20260828205639_16_202.jpg
+2026-08-28 21:24:19,068 [INFO] Job 20260828_212419_96fce2ce starts YOLO11n-OBB 检测、裁剪和配对
+2026-08-28 21:24:47,413 [INFO] Job 20260828_212419_96fce2ce completed YOLO11n-OBB 检测、裁剪和配对
+2026-08-28 21:24:47,434 [INFO] Job 20260828_212419_96fce2ce starts ConvNeXt-Tiny 五折 RI 和浓度反推
+2026-08-28 21:25:14,362 [INFO] Job 20260828_212419_96fce2ce completed ConvNeXt-Tiny 五折 RI 和浓度反推

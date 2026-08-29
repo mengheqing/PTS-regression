@@ -1,0 +1,9 @@
+2026-08-27 13:50:58,715 | INFO | Fixed-height side-trim optimization started
+2026-08-27 13:50:58,715 | INFO | Source manifest: D:\PTS-regression\experiments\all10_post_combo_optimization\run_20260827_102428_211727\variant_manifest.csv
+2026-08-27 13:50:58,715 | INFO | Models directory: D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37
+2026-08-27 13:50:58,715 | INFO | Side trims: (5, 8, 10, 12, 15) pixels per side
+2026-08-27 13:50:58,715 | INFO | Run directory: D:\PTS-regression\experiments\side_trim_optimization\run_20260827_135058_714294
+2026-08-27 13:50:59,287 | INFO | Prepared 240 inputs: 40 baseline + 5 candidates x 40 samples
+2026-08-27 13:51:05,645 | INFO | Starting five-fold inference on device=cpu
+2026-08-27 13:51:35,600 | INFO | Summary written: D:\PTS-regression\experiments\side_trim_optimization\run_20260827_135058_714294\side_trim_summary.csv
+2026-08-27 13:51:35,601 | INFO | Fixed-height side-trim optimization completed; log: D:\PTS-regression\experiments\side_trim_optimization\run_20260827_135058_714294\side_trim_optimization_log.txt

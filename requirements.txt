@@ -1,0 +1,14 @@
+# The current local interpreter is Python 3.9. Install with pip --isolated so
+# the old pip proxy configuration does not cause the HTTPS proxy error.
+# Torch and TorchVision are left unpinned so pip selects wheels for this Python.
+torch
+torchvision
+numpy==1.26.4
+pillow==10.4.0
+timm==1.0.27
+pyyaml
+flask==3.1.2
+ultralytics==8.4.83
+opencv-python==4.10.0.84
+pyzbar==0.1.9
+scipy==1.13.1

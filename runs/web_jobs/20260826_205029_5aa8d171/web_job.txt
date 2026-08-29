@@ -1,0 +1,59 @@
+PTS-regression local web job
+[2026-08-26 20:50:29] 本地任务已启动，准备进行 YOLO11n-OBB 检测。
+[2026-08-26 20:50:29] 开始YOLO11n-OBB 检测、裁剪和配对：-u D:\PTS-regression\scripts\predict&cut&filter&pair.py --source D:\PTS-regression\runs\web_jobs\20260826_205029_5aa8d171\input\input.jpg --model D:\PTS-regression\models\detection\yolo11n-obb\weights\best.pt --output-root D:\PTS-regression\runs\web_jobs\20260826_205029_5aa8d171\inference --device auto
+[2026-08-26 20:50:39] ========== PTS-regression 检测阶段 ==========
+[2026-08-26 20:50:39] 项目目录：D:\PTS-regression
+[2026-08-26 20:50:39] 本次目录：D:\PTS-regression\runs\web_jobs\20260826_205029_5aa8d171\inference\predict_20260826_205039_497888
+[2026-08-26 20:50:39] ========== YOLO11n-OBB 检测、裁剪、配对开始 ==========
+[2026-08-26 20:50:39] 模型权重：D:\PTS-regression\models\detection\yolo11n-obb\weights\best.pt
+[2026-08-26 20:50:39] 原始照片：D:\PTS-regression\runs\web_jobs\20260826_205029_5aa8d171\input\input.jpg
+[2026-08-26 20:50:39] 照片数量：1
+[2026-08-26 20:50:39] 设备：cpu
+[2026-08-26 20:50:39] conf=0.6, imgsz=1536
+[2026-08-26 20:50:39] pyzbar 可用：True
+[2026-08-26 20:50:42] image 1/1 D:\PTS-regression\runs\web_jobs\20260826_205029_5aa8d171\input\input.jpg: 1536x864 4 QRcodes, 4 PTSs, 1248.2ms
+[2026-08-26 20:50:42] Speed: 56.4ms preprocess, 1248.2ms inference, 37.6ms postprocess per image at shape (1, 3, 1536, 864)
+[2026-08-26 20:50:42] Results saved to [1mD:\PTS-regression\runs\web_jobs\20260826_205029_5aa8d171\inference\predict_20260826_205039_497888\yolo11n-obb\predict[0m
+[2026-08-26 20:50:42] 1 label saved to D:\PTS-regression\runs\web_jobs\20260826_205029_5aa8d171\inference\predict_20260826_205039_497888\yolo11n-obb\predict\labels
+[2026-08-26 20:50:44] ✅ input pair=1: QR idx=0 <-> PTS idx=3, cost=0.847, qr_text=Sample No. 4, pts_preprocess=perspective_plus_illumination
+[2026-08-26 20:50:46] ✅ input pair=2: QR idx=2 <-> PTS idx=6, cost=0.843, qr_text=Sample No. 1, pts_preprocess=perspective_plus_illumination
+[2026-08-26 20:50:48] ✅ input pair=3: QR idx=4 <-> PTS idx=7, cost=0.843, qr_text=Sample No. 2, pts_preprocess=perspective_plus_illumination
+[2026-08-26 20:50:50] ✅ input pair=4: QR idx=5 <-> PTS idx=1, cost=0.842, qr_text=Sample No. 3, pts_preprocess=perspective_plus_illumination
+[2026-08-26 20:50:50] ========== YOLO11n-OBB 检测、裁剪、配对完成 ==========
+[2026-08-26 20:50:50] ROI 目录：D:\PTS-regression\runs\web_jobs\20260826_205029_5aa8d171\inference\predict_20260826_205039_497888\yolo11n-obb\roi_results
+[2026-08-26 20:50:50] 配对 CSV：D:\PTS-regression\runs\web_jobs\20260826_205029_5aa8d171\inference\predict_20260826_205039_497888\yolo11n-obb\roi_results\qr_pts_mapping.csv
+[2026-08-26 20:50:50] 有效 PTS 裁剪图：4
+[2026-08-26 20:50:50] 二维码成功/失败：4/0
+[2026-08-26 20:50:50] 本次耗时（秒）：10.55
+[2026-08-26 20:50:50] 主日志：D:\PTS-regression\runs\web_jobs\20260826_205029_5aa8d171\inference\predict_20260826_205039_497888\predict_pipeline_20260826_205039_499891.txt
+[2026-08-26 20:50:50] YOLO11n-OBB 检测、裁剪和配对完成。
+[2026-08-26 20:50:50] 已找到 qr_pts_mapping.csv，开始 ConvNeXt-Tiny 五折 RI 推理。
+[2026-08-26 20:50:50] 开始ConvNeXt-Tiny 五折 RI 和浓度反推：-u D:\PTS-regression\scripts\evaluate_real_test_set_5fold_ensemble_uncertainty_20260812.py --roi-dir D:\PTS-regression\runs\web_jobs\20260826_205029_5aa8d171\inference\predict_20260826_205039_497888\yolo11n-obb\roi_results --mapping-csv D:\PTS-regression\runs\web_jobs\20260826_205029_5aa8d171\inference\predict_20260826_205039_497888\yolo11n-obb\roi_results\qr_pts_mapping.csv --models-dir D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37 --output-root D:\PTS-regression\runs\web_jobs\20260826_205029_5aa8d171\regression --device auto
+[2026-08-26 20:51:00] ��ĿĿ¼��D:\PTS-regression
+[2026-08-26 20:51:00] �������Ŀ¼��D:\PTS-regression\runs\web_jobs\20260826_205029_5aa8d171\regression\RI_CFU_inference_20260826_205100_152115
+[2026-08-26 20:51:00] ========== ConvNeXt-Tiny ���� RI/Ũ��������ʼ ==========
+[2026-08-26 20:51:00] PTS ����Ŀ¼��D:\PTS-regression\runs\web_jobs\20260826_205029_5aa8d171\inference\predict_20260826_205039_497888\yolo11n-obb\roi_results
+[2026-08-26 20:51:00] ӳ�� CSV��D:\PTS-regression\runs\web_jobs\20260826_205029_5aa8d171\inference\predict_20260826_205039_497888\yolo11n-obb\roi_results\qr_pts_mapping.csv
+[2026-08-26 20:51:00] ģ��Ŀ¼��D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37
+[2026-08-26 20:51:00] Ԥ�������ã�D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\config_used.yaml
+[2026-08-26 20:51:00] �������ߣ�D:\PTS-regression\data\work_curve\work_curve_fit.json
+[2026-08-26 20:51:00] ���� PTS ������4
+[2026-08-26 20:51:00] �豸��cpu
+[2026-08-26 20:51:00] �������߷��̣�RI = 0.01596 + 0.0567 * log10(CFU/mL)
+[2026-08-26 20:51:00] ������Ч��Χ��log10(CFU/mL)=(3.0, 7.0)
+[2026-08-26 20:51:00] ���� fold_1��D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_1\best_model.pth
+[2026-08-26 20:51:02] fold_1 ��ɣ���������4
+[2026-08-26 20:51:02] ���� fold_2��D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_2\best_model.pth
+[2026-08-26 20:51:05] fold_2 ��ɣ���������4
+[2026-08-26 20:51:05] ���� fold_3��D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_3\best_model.pth
+[2026-08-26 20:51:07] fold_3 ��ɣ���������4
+[2026-08-26 20:51:07] ���� fold_4��D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_4\best_model.pth
+[2026-08-26 20:51:09] fold_4 ��ɣ���������4
+[2026-08-26 20:51:09] ���� fold_5��D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_5\best_model.pth
+[2026-08-26 20:51:11] fold_5 ��ɣ���������4
+[2026-08-26 20:51:11] ========== ConvNeXt-Tiny ���� RI/Ũ��������� ==========
+[2026-08-26 20:51:11] ��� CSV��D:\PTS-regression\runs\web_jobs\20260826_205029_5aa8d171\regression\RI_CFU_inference_20260826_205100_152115\ri_cfu_predictions.csv
+[2026-08-26 20:51:11] ���������4
+[2026-08-26 20:51:11] ������־��D:\PTS-regression\runs\web_jobs\20260826_205029_5aa8d171\regression\RI_CFU_inference_20260826_205100_152115\run_log.txt
+[2026-08-26 20:51:12] ConvNeXt-Tiny 五折 RI 和浓度反推完成。
+[2026-08-26 20:51:12] 全部流程完成，网页可以读取 RI 和 CFU/mL 结果。

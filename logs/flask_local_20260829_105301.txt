@@ -1,0 +1,6 @@
+2026-08-29 10:53:01,494 [INFO] Starting local Flask server at http://127.0.0.1:5000
+2026-08-29 10:55:01,135 [INFO] Created local web job 20260829_105501_dd89e224 for 20260828205639_16_202.jpg
+2026-08-29 10:55:01,139 [INFO] Job 20260829_105501_dd89e224 starts YOLO11n-OBB 检测、裁剪和配对
+2026-08-29 10:55:22,818 [INFO] Job 20260829_105501_dd89e224 completed YOLO11n-OBB 检测、裁剪和配对
+2026-08-29 10:55:22,839 [INFO] Job 20260829_105501_dd89e224 starts ConvNeXt-Tiny 五折 RI 和浓度反推
+2026-08-29 10:55:47,791 [INFO] Job 20260829_105501_dd89e224 completed ConvNeXt-Tiny 五折 RI 和浓度反推

@@ -1,0 +1,52 @@
+{
+  "status": "completed",
+  "model": "ConvNeXt-Tiny",
+  "ensemble": "mean of fold_1 through fold_5",
+  "models_dir": "D:\\回归算法\\results\\待分析结果-0810\\MergedModels_5fold_3seeds_20260808-174216\\seed42\\EfficientNet-B0_5fold",
+  "checkpoint_paths": [
+    "D:\\回归算法\\results\\待分析结果-0810\\MergedModels_5fold_3seeds_20260808-174216\\seed42\\EfficientNet-B0_5fold\\fold_1\\best_model.pth",
+    "D:\\回归算法\\results\\待分析结果-0810\\MergedModels_5fold_3seeds_20260808-174216\\seed42\\EfficientNet-B0_5fold\\fold_2\\best_model.pth",
+    "D:\\回归算法\\results\\待分析结果-0810\\MergedModels_5fold_3seeds_20260808-174216\\seed42\\EfficientNet-B0_5fold\\fold_3\\best_model.pth",
+    "D:\\回归算法\\results\\待分析结果-0810\\MergedModels_5fold_3seeds_20260808-174216\\seed42\\EfficientNet-B0_5fold\\fold_4\\best_model.pth",
+    "D:\\回归算法\\results\\待分析结果-0810\\MergedModels_5fold_3seeds_20260808-174216\\seed42\\EfficientNet-B0_5fold\\fold_5\\best_model.pth"
+  ],
+  "config_path": "D:\\回归算法\\results\\待分析结果-0810\\MergedModels_5fold_3seeds_20260808-174216\\seed42\\EfficientNet-B0_5fold\\config_used.yaml",
+  "roi_dir": "D:\\PTS-regression\\runs\\inference\\predict_20260828_211209_170864\\yolo11n-obb\\roi_results",
+  "mapping_csv": "",
+  "curve_fit_path": "D:\\PTS-regression\\data\\work_curve\\work_curve_fit.json",
+  "curve_points_path": "D:\\PTS-regression\\data\\work_curve\\work_curve_points.csv",
+  "output_csv": "D:\\PTS-regression\\runs\\regression\\all_model_compare_20260828\\RI_CFU_inference_20260828_213734_678780\\ri_cfu_predictions.csv",
+  "device": "cuda",
+  "batch_size": 32,
+  "input_count": 4,
+  "preprocessing": {
+    "resize_h": 600,
+    "resize_w": 200,
+    "pad_left": 28,
+    "pad_right": 28,
+    "image_size": 256
+  },
+  "work_curve": {
+    "equation": "RI = intercept + slope * lgC_CFU_per_mL",
+    "intercept": 0.01596,
+    "slope": 0.0567,
+    "valid_log10_cfu_range": [
+      3.0,
+      7.0
+    ],
+    "point_count": 9
+  },
+  "uncertainty": {
+    "z_score": 1.96,
+    "fold_sd": "sample standard deviation across five fold predictions",
+    "calibration_sd": "work-curve parameter and ordinary fit residual uncertainty",
+    "total_sd": "sqrt(fold_sd^2 + calibration_sd^2)",
+    "technical_repeatability_included": false,
+    "calibration_parameter_se_intercept_slope": [
+      0.011786362138125964,
+      0.0023092073567899728
+    ],
+    "calibration_ordinary_residual_sd_ri": 0.011886835450528589
+  },
+  "log_file": "D:\\PTS-regression\\runs\\regression\\all_model_compare_20260828\\RI_CFU_inference_20260828_213734_678780\\run_log.txt"
+}

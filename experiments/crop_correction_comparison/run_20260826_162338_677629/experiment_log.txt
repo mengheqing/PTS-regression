@@ -1,0 +1,23 @@
+========== PTS 自动裁剪校正对照实验开始 ==========
+实验输出目录：D:\PTS-regression\experiments\crop_correction_comparison\run_20260826_162338_677629
+模型目录：D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37
+实验方法：raw_crop, illumination_corrected, illumination_plus_clahe, perspective_corrected, perspective_plus_illumination
+设备：cpu
+准备任务：20260826_112357_3deacb55
+准备任务：20260826_112658_b9a5093d
+总输入数量：40（2 张图片 × 4 条 × 5 种版本）
+加载 fold_1：D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_1\best_model.pth
+fold_1 完成，样本数：40
+加载 fold_2：D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_2\best_model.pth
+fold_2 完成，样本数：40
+加载 fold_3：D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_3\best_model.pth
+fold_3 完成，样本数：40
+加载 fold_4：D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_4\best_model.pth
+fold_4 完成，样本数：40
+加载 fold_5：D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_5\best_model.pth
+fold_5 完成，样本数：40
+预测结果：D:\PTS-regression\experiments\crop_correction_comparison\run_20260826_162338_677629\variant_predictions.csv
+方法汇总：D:\PTS-regression\experiments\crop_correction_comparison\run_20260826_162338_677629\variant_summary.csv
+图像统计：D:\PTS-regression\experiments\crop_correction_comparison\run_20260826_162338_677629\variant_image_stats.csv
+运行日志：D:\PTS-regression\experiments\crop_correction_comparison\run_20260826_162338_677629\experiment_log.txt
+========== PTS 自动裁剪校正对照实验完成 ==========

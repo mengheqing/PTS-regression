@@ -1,0 +1,2 @@
+﻿image,image_file,status,count_issue,match_method,qr_detections,pts_detections,qr_selected,pts_selected,selection_status,matched_pairs,qr_crops,pts_crops,decoded_qr,decode_failures
+28c73e25f23c8aaf71d4b454faf53072,D:\PTS-regression\data\raw_images\28c73e25f23c8aaf71d4b454faf53072.jpg,ambiguous_selection,qr_extra_1;qr_extra_without_complete_sample_set;exact_pts_count,pca_order_then_center_distance,5,4,0,4,qr_extra_without_complete_sample_set;exact_pts_count,0,0,0,0,0

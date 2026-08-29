@@ -1,0 +1,2 @@
+﻿variant,sample_count,mean_ri_model_sd,median_ri_model_sd,max_ri_model_sd,mean_ri_predicted,mean_sd_delta_vs_baseline,sd_improved_sample_count,mean_ri_delta_vs_baseline,mean_abs_ri_delta_vs_baseline
+m3_fixed_tta_ensemble,40,0.04162422479,0.04131895795,0.0726947597,0.4122998011,-0.01105431243,30,0.000600570905,0.01366668213

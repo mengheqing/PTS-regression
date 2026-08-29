@@ -1,0 +1,10 @@
+﻿image,stage,obb_idx,class_id,confidence,center_x,center_y,sample_no,qr_text,decode_method,candidate_file,selected,selection_reason,selection_score,selection_status
+28c73e25f23c8aaf71d4b454faf53072,qr,0,0,0.984837,1682.395,1384.448,,,decode_failed,28c73e25f23c8aaf71d4b454faf53072_QR_candidate_idx0_DECODE_FAIL.jpg,False,"missing_sample_no_3,4",,qr_extra_without_complete_sample_set
+28c73e25f23c8aaf71d4b454faf53072,qr,1,0,0.980122,1344.453,1382.431,,,decode_failed,28c73e25f23c8aaf71d4b454faf53072_QR_candidate_idx1_DECODE_FAIL.jpg,False,"missing_sample_no_3,4",,qr_extra_without_complete_sample_set
+28c73e25f23c8aaf71d4b454faf53072,qr,2,0,0.975994,657.272,1373.117,1,Sample No. 1,opencv_orig_rot0,28c73e25f23c8aaf71d4b454faf53072_QR_candidate_idx2_Sample No. 1.jpg,False,"missing_sample_no_3,4",,qr_extra_without_complete_sample_set
+28c73e25f23c8aaf71d4b454faf53072,qr,3,0,0.972618,997.996,1372.531,2,Sample No. 2,opencv_orig_rot0,28c73e25f23c8aaf71d4b454faf53072_QR_candidate_idx3_Sample No. 2.jpg,False,"missing_sample_no_3,4",,qr_extra_without_complete_sample_set
+28c73e25f23c8aaf71d4b454faf53072,qr,8,0,0.728217,1015.929,3641.865,,,decode_failed,28c73e25f23c8aaf71d4b454faf53072_QR_candidate_idx8_DECODE_FAIL.jpg,False,"missing_sample_no_3,4",,qr_extra_without_complete_sample_set
+28c73e25f23c8aaf71d4b454faf53072,pts,4,1,0.926921,615.626,1768.674,,,,,True,exact_pts_count,,exact_pts_count
+28c73e25f23c8aaf71d4b454faf53072,pts,5,1,0.903616,1319.922,1777.150,,,,,True,exact_pts_count,,exact_pts_count
+28c73e25f23c8aaf71d4b454faf53072,pts,6,1,0.883115,968.330,1772.465,,,,,True,exact_pts_count,,exact_pts_count
+28c73e25f23c8aaf71d4b454faf53072,pts,7,1,0.875323,1670.693,1788.449,,,,,True,exact_pts_count,,exact_pts_count

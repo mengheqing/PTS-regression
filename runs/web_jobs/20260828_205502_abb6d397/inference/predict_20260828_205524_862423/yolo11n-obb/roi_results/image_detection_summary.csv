@@ -1,0 +1,2 @@
+﻿image,image_file,status,count_issue,match_method,qr_detections,pts_detections,qr_selected,pts_selected,selection_status,matched_pairs,qr_crops,pts_crops,decoded_qr,decode_failures
+input,D:\PTS-regression\runs\web_jobs\20260828_205502_abb6d397\input\input.jpg,processed,,pca_order_then_center_distance,5,4,4,4,selected_unique_sample_no_and_layout;exact_pts_count,4,4,4,4,0

@@ -1,0 +1,65 @@
+PTS-regression local web job
+[2026-08-29 10:55:01] 本地任务已启动，准备进行 YOLO11n-OBB 检测。
+[2026-08-29 10:55:01] 开始YOLO11n-OBB 检测、裁剪和配对：-u D:\PTS-regression\scripts\predict&cut&filter&pair.py --source D:\PTS-regression\runs\web_jobs\20260829_105501_dd89e224\input\input.jpg --model D:\PTS-regression\models\detection\yolo11n-obb\weights\best.pt --output-root D:\PTS-regression\runs\web_jobs\20260829_105501_dd89e224\inference --device auto
+[2026-08-29 10:55:12] ========== PTS-regression 检测阶段 ==========
+[2026-08-29 10:55:12] 项目目录：D:\PTS-regression
+[2026-08-29 10:55:12] 本次目录：D:\PTS-regression\runs\web_jobs\20260829_105501_dd89e224\inference\predict_20260829_105512_066287
+[2026-08-29 10:55:12] ========== YOLO11n-OBB 检测、裁剪、配对开始 ==========
+[2026-08-29 10:55:12] 模型权重：D:\PTS-regression\models\detection\yolo11n-obb\weights\best.pt
+[2026-08-29 10:55:12] 原始照片：D:\PTS-regression\runs\web_jobs\20260829_105501_dd89e224\input\input.jpg
+[2026-08-29 10:55:12] 照片数量：1
+[2026-08-29 10:55:12] 设备：cpu
+[2026-08-29 10:55:12] conf=0.6, imgsz=1536
+[2026-08-29 10:55:12] pyzbar 可用：True
+[2026-08-29 10:55:14] image 1/1 D:\PTS-regression\runs\web_jobs\20260829_105501_dd89e224\input\input.jpg: 1536x864 5 QRcodes, 4 PTSs, 1139.7ms
+[2026-08-29 10:55:14] Speed: 22.7ms preprocess, 1139.7ms inference, 48.6ms postprocess per image at shape (1, 3, 1536, 864)
+[2026-08-29 10:55:14] Results saved to [1mD:\PTS-regression\runs\web_jobs\20260829_105501_dd89e224\inference\predict_20260829_105512_066287\yolo11n-obb\predict[0m
+[2026-08-29 10:55:14] 1 label saved to D:\PTS-regression\runs\web_jobs\20260829_105501_dd89e224\inference\predict_20260829_105512_066287\yolo11n-obb\predict\labels
+[2026-08-29 10:55:14] QR candidate idx=0: method=pyzbar_orig, seconds=0.1259, sample_no=1
+[2026-08-29 10:55:14] QR candidate idx=1: method=pyzbar_orig, seconds=0.0949, sample_no=4
+[2026-08-29 10:55:15] QR candidate idx=2: method=pyzbar_gray, seconds=0.3446, sample_no=2
+[2026-08-29 10:55:15] QR candidate idx=3: method=pyzbar_gray, seconds=0.3094, sample_no=3
+[2026-08-29 10:55:18] QR candidate idx=8: method=decode_timeout, seconds=3.0314, sample_no=
+[2026-08-29 10:55:18] ℹ️ input: 候选筛选，QR=5→4，PTS=4→4，继续配对
+[2026-08-29 10:55:19] ✅ input pair=1: QR idx=0 <-> PTS idx=6, cost=0.957, qr_text=Sample No. 1, pts_preprocess=perspective_plus_illumination_plus_median_l_170_plus_side_trim_12px
+[2026-08-29 10:55:20] ✅ input pair=2: QR idx=2 <-> PTS idx=7, cost=0.965, qr_text=Sample No. 2, pts_preprocess=perspective_plus_illumination_plus_median_l_170_plus_side_trim_12px
+[2026-08-29 10:55:21] ✅ input pair=3: QR idx=3 <-> PTS idx=4, cost=0.973, qr_text=Sample No. 3, pts_preprocess=perspective_plus_illumination_plus_median_l_170_plus_side_trim_12px
+[2026-08-29 10:55:21] ✅ input pair=4: QR idx=1 <-> PTS idx=5, cost=0.994, qr_text=Sample No. 4, pts_preprocess=perspective_plus_illumination_plus_median_l_170_plus_side_trim_12px
+[2026-08-29 10:55:21] ========== YOLO11n-OBB 检测、裁剪、配对完成 ==========
+[2026-08-29 10:55:21] ROI 目录：D:\PTS-regression\runs\web_jobs\20260829_105501_dd89e224\inference\predict_20260829_105512_066287\yolo11n-obb\roi_results
+[2026-08-29 10:55:21] 配对 CSV：D:\PTS-regression\runs\web_jobs\20260829_105501_dd89e224\inference\predict_20260829_105512_066287\yolo11n-obb\roi_results\qr_pts_mapping.csv
+[2026-08-29 10:55:21] 有效 PTS 裁剪图：4
+[2026-08-29 10:55:22] 二维码成功/失败：4/0
+[2026-08-29 10:55:22] 本次耗时（秒）：9.92
+[2026-08-29 10:55:22] 主日志：D:\PTS-regression\runs\web_jobs\20260829_105501_dd89e224\inference\predict_20260829_105512_066287\predict_pipeline_20260829_105512_067291.txt
+[2026-08-29 10:55:22] YOLO11n-OBB 检测、裁剪和配对完成。
+[2026-08-29 10:55:22] 已找到 qr_pts_mapping.csv，开始 ConvNeXt-Tiny 五折 RI 推理。
+[2026-08-29 10:55:22] 开始ConvNeXt-Tiny 五折 RI 和浓度反推：-u D:\PTS-regression\scripts\evaluate_real_test_set_5fold_ensemble_uncertainty_20260812.py --roi-dir D:\PTS-regression\runs\web_jobs\20260829_105501_dd89e224\inference\predict_20260829_105512_066287\yolo11n-obb\roi_results --mapping-csv D:\PTS-regression\runs\web_jobs\20260829_105501_dd89e224\inference\predict_20260829_105512_066287\yolo11n-obb\roi_results\qr_pts_mapping.csv --models-dir D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37 --output-root D:\PTS-regression\runs\web_jobs\20260829_105501_dd89e224\regression --device auto
+[2026-08-29 10:55:35] ��ĿĿ¼��D:\PTS-regression
+[2026-08-29 10:55:35] �������Ŀ¼��D:\PTS-regression\runs\web_jobs\20260829_105501_dd89e224\regression\RI_CFU_inference_20260829_105535_196434
+[2026-08-29 10:55:35] ========== ConvNeXt-Tiny ���� RI/Ũ��������ʼ ==========
+[2026-08-29 10:55:35] PTS ����Ŀ¼��D:\PTS-regression\runs\web_jobs\20260829_105501_dd89e224\inference\predict_20260829_105512_066287\yolo11n-obb\roi_results
+[2026-08-29 10:55:35] ӳ�� CSV��D:\PTS-regression\runs\web_jobs\20260829_105501_dd89e224\inference\predict_20260829_105512_066287\yolo11n-obb\roi_results\qr_pts_mapping.csv
+[2026-08-29 10:55:35] ģ��Ŀ¼��D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37
+[2026-08-29 10:55:35] Ԥ�������ã�D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\config_used.yaml
+[2026-08-29 10:55:35] �������ߣ�D:\PTS-regression\data\work_curve\work_curve_fit.json
+[2026-08-29 10:55:35] ���� PTS ������4
+[2026-08-29 10:55:35] �豸��cpu
+[2026-08-29 10:55:35] �������߷��̣�RI = 0.01596 + 0.0567 * log10(CFU/mL)
+[2026-08-29 10:55:35] ������Ч��Χ��log10(CFU/mL)=(3.0, 7.0)
+[2026-08-29 10:55:35] ���� fold_1��D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_1\best_model.pth
+[2026-08-29 10:55:37] fold_1 ��ɣ���������4
+[2026-08-29 10:55:37] ���� fold_2��D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_2\best_model.pth
+[2026-08-29 10:55:40] fold_2 ��ɣ���������4
+[2026-08-29 10:55:40] ���� fold_3��D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_3\best_model.pth
+[2026-08-29 10:55:42] fold_3 ��ɣ���������4
+[2026-08-29 10:55:42] ���� fold_4��D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_4\best_model.pth
+[2026-08-29 10:55:44] fold_4 ��ɣ���������4
+[2026-08-29 10:55:44] ���� fold_5��D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_5\best_model.pth
+[2026-08-29 10:55:46] fold_5 ��ɣ���������4
+[2026-08-29 10:55:46] ========== ConvNeXt-Tiny ���� RI/Ũ��������� ==========
+[2026-08-29 10:55:46] ��� CSV��D:\PTS-regression\runs\web_jobs\20260829_105501_dd89e224\regression\RI_CFU_inference_20260829_105535_196434\ri_cfu_predictions.csv
+[2026-08-29 10:55:46] ���������4
+[2026-08-29 10:55:46] ������־��D:\PTS-regression\runs\web_jobs\20260829_105501_dd89e224\regression\RI_CFU_inference_20260829_105535_196434\run_log.txt
+[2026-08-29 10:55:47] ConvNeXt-Tiny 五折 RI 和浓度反推完成。
+[2026-08-29 10:55:47] 全部流程完成，网页可以读取 RI 和 CFU/mL 结果。

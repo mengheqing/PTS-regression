@@ -1,0 +1,11 @@
+﻿image,image_file,status,count_issue,match_method,qr_detections,pts_detections,matched_pairs,qr_crops,pts_crops,decoded_qr,decode_failures
+IMG_6951,D:\PTS-regression\data\raw_images\IMG_6951.JPG,processed,,pca_order_then_center_distance,4,4,4,4,4,4,0
+IMG_6963,D:\PTS-regression\data\raw_images\IMG_6963.JPG,processed,,pca_order_then_center_distance,4,4,4,4,4,4,0
+IMG_7012,D:\PTS-regression\data\raw_images\IMG_7012.JPG,processed,,pca_order_then_center_distance,4,4,4,4,4,4,0
+IMG_7032,D:\PTS-regression\data\raw_images\IMG_7032.JPG,processed,,pca_order_then_center_distance,4,4,4,4,4,4,0
+IMG_7044,D:\PTS-regression\data\raw_images\IMG_7044.JPG,processed,,pca_order_then_center_distance,4,4,4,4,4,4,0
+IMG_7046,D:\PTS-regression\data\raw_images\IMG_7046.JPG,processed,,pca_order_then_center_distance,4,4,4,4,4,4,0
+IMG_7047,D:\PTS-regression\data\raw_images\IMG_7047.JPG,processed,,pca_order_then_center_distance,4,4,4,4,4,4,0
+IMG_7048,D:\PTS-regression\data\raw_images\IMG_7048.JPG,processed,,pca_order_then_center_distance,4,4,4,4,4,4,0
+IMG_7052,D:\PTS-regression\data\raw_images\IMG_7052.JPG,processed,,pca_order_then_center_distance,4,4,4,4,4,4,0
+IMG_7054,D:\PTS-regression\data\raw_images\IMG_7054.JPG,processed,,pca_order_then_center_distance,4,4,4,4,4,4,0

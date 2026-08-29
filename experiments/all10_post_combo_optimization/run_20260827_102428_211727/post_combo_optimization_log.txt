@@ -1,0 +1,11 @@
+2026-08-27 10:24:28,212 | INFO | Second-round post-combo optimization started
+2026-08-27 10:24:28,212 | INFO | Mapping CSV: D:\PTS-regression\experiments\all10_current_flow\detector\predict_20260826_211242_287879\yolo11n-obb\roi_results\qr_pts_mapping.csv
+2026-08-27 10:24:28,213 | INFO | Models directory: D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37
+2026-08-27 10:24:28,213 | INFO | Training reference directory: D:\回归算法\dataset\five_fold\fold_1\train
+2026-08-27 10:24:28,213 | INFO | Run directory: D:\PTS-regression\experiments\all10_post_combo_optimization\run_20260827_102428_211727
+2026-08-27 10:24:29,519 | INFO | Training reference statistics: {"reference_dir": "D:\\回归算法\\dataset\\five_fold\\fold_1\\train", "image_count": 400, "median_l_median": 205.0, "median_l_lower_decile": 180.9, "p10_l_median": 143.0, "p90_l_median": 216.0}
+2026-08-27 10:24:30,130 | INFO | Prepared 240 inputs across six direct variants
+2026-08-27 10:24:39,236 | INFO | Starting five-fold inference on device=cpu
+2026-08-27 10:25:11,245 | INFO | Direct summary written: D:\PTS-regression\experiments\all10_post_combo_optimization\run_20260827_102428_211727\variant_summary.csv
+2026-08-27 10:25:11,246 | INFO | TTA summary written: D:\PTS-regression\experiments\all10_post_combo_optimization\run_20260827_102428_211727\m3_fixed_tta_summary.csv
+2026-08-27 10:25:11,246 | INFO | Post-combo optimization completed; log: D:\PTS-regression\experiments\all10_post_combo_optimization\run_20260827_102428_211727\post_combo_optimization_log.txt

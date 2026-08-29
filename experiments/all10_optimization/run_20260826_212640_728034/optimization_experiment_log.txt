@@ -1,0 +1,10 @@
+2026-08-26 21:26:40,729 | INFO | Optimization experiment started
+2026-08-26 21:26:40,729 | INFO | Mapping CSV: D:\PTS-regression\experiments\all10_current_flow\detector\predict_20260826_211242_287879\yolo11n-obb\roi_results\qr_pts_mapping.csv
+2026-08-26 21:26:40,729 | INFO | Source directory: D:\PTS-regression\data\raw_images
+2026-08-26 21:26:40,729 | INFO | Output directory: D:\PTS-regression\experiments\all10_optimization\run_20260826_212640_728034
+2026-08-26 21:26:48,810 | INFO | Generated/loaded 280 model inputs across 7 variants
+2026-08-26 21:26:48,812 | INFO | Running five-fold inference on 280 inputs with device=cpu
+2026-08-26 21:27:24,875 | INFO | Direct variant results: D:\PTS-regression\experiments\all10_optimization\run_20260826_212640_728034\variant_predictions.csv
+2026-08-26 21:27:24,877 | INFO | Variant summary: D:\PTS-regression\experiments\all10_optimization\run_20260826_212640_728034\variant_summary.csv
+2026-08-26 21:27:24,878 | INFO | Method 3 results: D:\PTS-regression\experiments\all10_optimization\run_20260826_212640_728034\method3_three_crop_ensemble.csv
+2026-08-26 21:27:24,878 | INFO | Experiment finished; log: D:\PTS-regression\experiments\all10_optimization\run_20260826_212640_728034\optimization_experiment_log.txt

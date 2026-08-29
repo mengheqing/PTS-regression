@@ -1,0 +1,57 @@
+========== PTS-regression 检测阶段 ==========
+项目目录：D:\PTS-regression
+本次目录：D:\PTS-regression\experiments\all10_current_flow\detector\predict_20260826_211242_287879
+========== YOLO11n-OBB 检测、裁剪、配对开始 ==========
+模型权重：D:\PTS-regression\models\detection\yolo11n-obb\weights\best.pt
+原始照片：D:\PTS-regression\data\raw_images
+照片数量：10
+设备：cpu
+conf=0.6, imgsz=1536
+pyzbar 可用：True
+✅ IMG_6951 pair=1: QR idx=0 <-> PTS idx=3, cost=0.856, qr_text=Sample No. 4, pts_preprocess=perspective_plus_illumination
+✅ IMG_6951 pair=2: QR idx=1 <-> PTS idx=7, cost=0.854, qr_text=Sample No. 3, pts_preprocess=perspective_plus_illumination
+✅ IMG_6951 pair=3: QR idx=2 <-> PTS idx=6, cost=0.843, qr_text=Sample No. 2, pts_preprocess=perspective_plus_illumination
+✅ IMG_6951 pair=4: QR idx=4 <-> PTS idx=5, cost=0.856, qr_text=Sample No. 1, pts_preprocess=perspective_plus_illumination
+✅ IMG_6963 pair=1: QR idx=0 <-> PTS idx=7, cost=0.959, qr_text=Sample No. 2, pts_preprocess=perspective_plus_illumination
+✅ IMG_6963 pair=2: QR idx=1 <-> PTS idx=5, cost=0.961, qr_text=Sample No. 3, pts_preprocess=perspective_plus_illumination
+✅ IMG_6963 pair=3: QR idx=2 <-> PTS idx=6, cost=0.956, qr_text=Sample No. 1, pts_preprocess=perspective_plus_illumination
+✅ IMG_6963 pair=4: QR idx=3 <-> PTS idx=4, cost=0.966, qr_text=Sample No. 4, pts_preprocess=perspective_plus_illumination
+✅ IMG_7012 pair=1: QR idx=0 <-> PTS idx=6, cost=0.876, qr_text=Sample No. 2, pts_preprocess=perspective_plus_illumination
+✅ IMG_7012 pair=2: QR idx=1 <-> PTS idx=7, cost=0.887, qr_text=Sample No. 4, pts_preprocess=perspective_plus_illumination
+✅ IMG_7012 pair=3: QR idx=2 <-> PTS idx=3, cost=0.877, qr_text=Sample No. 1, pts_preprocess=perspective_plus_illumination
+✅ IMG_7012 pair=4: QR idx=5 <-> PTS idx=4, cost=0.892, qr_text=Sample No. 3, pts_preprocess=perspective_plus_illumination
+✅ IMG_7032 pair=1: QR idx=0 <-> PTS idx=4, cost=0.978, qr_text=Sample No. 1, pts_preprocess=perspective_plus_illumination
+✅ IMG_7032 pair=2: QR idx=1 <-> PTS idx=7, cost=0.964, qr_text=Sample No. 2, pts_preprocess=perspective_plus_illumination
+✅ IMG_7032 pair=3: QR idx=2 <-> PTS idx=6, cost=0.964, qr_text=Sample No. 3, pts_preprocess=perspective_plus_illumination
+✅ IMG_7032 pair=4: QR idx=3 <-> PTS idx=5, cost=0.980, qr_text=Sample No. 4, pts_preprocess=perspective_plus_illumination
+✅ IMG_7044 pair=1: QR idx=0 <-> PTS idx=3, cost=0.961, qr_text=Sample No. 3, pts_preprocess=perspective_plus_illumination
+✅ IMG_7044 pair=2: QR idx=1 <-> PTS idx=7, cost=0.964, qr_text=Sample No. 2, pts_preprocess=perspective_plus_illumination
+✅ IMG_7044 pair=3: QR idx=2 <-> PTS idx=4, cost=0.973, qr_text=Sample No. 4, pts_preprocess=perspective_plus_illumination
+✅ IMG_7044 pair=4: QR idx=5 <-> PTS idx=6, cost=0.967, qr_text=Sample No. 1, pts_preprocess=perspective_plus_illumination
+✅ IMG_7046 pair=1: QR idx=0 <-> PTS idx=3, cost=0.847, qr_text=Sample No. 4, pts_preprocess=perspective_plus_illumination
+✅ IMG_7046 pair=2: QR idx=2 <-> PTS idx=6, cost=0.843, qr_text=Sample No. 1, pts_preprocess=perspective_plus_illumination
+✅ IMG_7046 pair=3: QR idx=4 <-> PTS idx=7, cost=0.843, qr_text=Sample No. 2, pts_preprocess=perspective_plus_illumination
+✅ IMG_7046 pair=4: QR idx=5 <-> PTS idx=1, cost=0.842, qr_text=Sample No. 3, pts_preprocess=perspective_plus_illumination
+✅ IMG_7047 pair=1: QR idx=0 <-> PTS idx=6, cost=0.982, qr_text=Sample No. 1, pts_preprocess=perspective_plus_illumination
+✅ IMG_7047 pair=2: QR idx=1 <-> PTS idx=7, cost=0.984, qr_text=Sample No. 2, pts_preprocess=perspective_plus_illumination
+✅ IMG_7047 pair=3: QR idx=3 <-> PTS idx=4, cost=0.971, qr_text=Sample No. 3, pts_preprocess=perspective_plus_illumination
+✅ IMG_7047 pair=4: QR idx=5 <-> PTS idx=2, cost=0.980, qr_text=Sample No. 4, pts_preprocess=perspective_plus_illumination
+✅ IMG_7048 pair=1: QR idx=0 <-> PTS idx=2, cost=0.860, qr_text=Sample No. 2, pts_preprocess=perspective_plus_illumination
+✅ IMG_7048 pair=2: QR idx=4 <-> PTS idx=1, cost=0.874, qr_text=Sample No. 4, pts_preprocess=perspective_plus_illumination
+✅ IMG_7048 pair=3: QR idx=5 <-> PTS idx=3, cost=0.862, qr_text=Sample No. 3, pts_preprocess=perspective_plus_illumination
+✅ IMG_7048 pair=4: QR idx=7 <-> PTS idx=6, cost=0.866, qr_text=Sample No. 1, pts_preprocess=perspective_plus_illumination
+✅ IMG_7052 pair=1: QR idx=0 <-> PTS idx=5, cost=0.954, qr_text=Sample No. 4, pts_preprocess=perspective_plus_illumination
+✅ IMG_7052 pair=2: QR idx=1 <-> PTS idx=7, cost=0.975, qr_text=Sample No. 2, pts_preprocess=perspective_plus_illumination
+✅ IMG_7052 pair=3: QR idx=2 <-> PTS idx=6, cost=0.948, qr_text=Sample No. 1, pts_preprocess=perspective_plus_illumination
+✅ IMG_7052 pair=4: QR idx=4 <-> PTS idx=3, cost=0.968, qr_text=Sample No. 3, pts_preprocess=perspective_plus_illumination
+✅ IMG_7054 pair=1: QR idx=0 <-> PTS idx=5, cost=0.830, qr_text=Sample No. 1, pts_preprocess=perspective_plus_illumination
+✅ IMG_7054 pair=2: QR idx=1 <-> PTS idx=3, cost=0.820, qr_text=Sample No. 3, pts_preprocess=perspective_plus_illumination
+✅ IMG_7054 pair=3: QR idx=2 <-> PTS idx=7, cost=0.817, qr_text=Sample No. 4, pts_preprocess=perspective_plus_illumination
+✅ IMG_7054 pair=4: QR idx=4 <-> PTS idx=6, cost=0.825, qr_text=Sample No. 2, pts_preprocess=perspective_plus_illumination
+========== YOLO11n-OBB 检测、裁剪、配对完成 ==========
+ROI 目录：D:\PTS-regression\experiments\all10_current_flow\detector\predict_20260826_211242_287879\yolo11n-obb\roi_results
+配对 CSV：D:\PTS-regression\experiments\all10_current_flow\detector\predict_20260826_211242_287879\yolo11n-obb\roi_results\qr_pts_mapping.csv
+有效 PTS 裁剪图：40
+二维码成功/失败：40/0
+本次耗时（秒）：17.2
+主日志：D:\PTS-regression\experiments\all10_current_flow\detector\predict_20260826_211242_287879\predict_pipeline_20260826_211242_287879.txt

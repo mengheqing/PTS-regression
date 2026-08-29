@@ -1,0 +1,5 @@
+﻿image,pair_id,qr_obb_idx,pts_obb_idx,match_cost,match_method,qr_conf,pts_conf,qr_text,decode_method,qr_file,pts_file,pts_raw_file,pts_preprocess
+input,1,0,6,0.981922,pca_order_then_center_distance,0.987252,0.942397,Sample No. 1,opencv_orig_rot0,input_pair1_QR_idx0_Sample No. 1.jpg,input_pair1_PTS_QRcode_Sample No. 1.jpg,input_pair1_PTS_raw_QRcode_Sample No. 1.jpg,perspective_plus_illumination
+input,2,1,7,0.983993,pca_order_then_center_distance,0.984795,0.933528,Sample No. 2,opencv_orig_rot0,input_pair2_QR_idx1_Sample No. 2.jpg,input_pair2_PTS_QRcode_Sample No. 2.jpg,input_pair2_PTS_raw_QRcode_Sample No. 2.jpg,perspective_plus_illumination
+input,3,3,4,0.971139,pca_order_then_center_distance,0.956096,0.951431,Sample No. 3,opencv_orig_rot0,input_pair3_QR_idx3_Sample No. 3.jpg,input_pair3_PTS_QRcode_Sample No. 3.jpg,input_pair3_PTS_raw_QRcode_Sample No. 3.jpg,perspective_plus_illumination
+input,4,5,2,0.980270,pca_order_then_center_distance,0.945554,0.958585,Sample No. 4,opencv_orig_rot90,input_pair4_QR_idx5_Sample No. 4.jpg,input_pair4_PTS_QRcode_Sample No. 4.jpg,input_pair4_PTS_raw_QRcode_Sample No. 4.jpg,perspective_plus_illumination

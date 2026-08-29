@@ -1,0 +1,8 @@
+2026-08-27 10:30:40,775 | INFO | Labelled clear-strip safety evaluation started
+2026-08-27 10:30:40,776 | INFO | Test directory: D:\回归算法\dataset\five_fold\test
+2026-08-27 10:30:40,776 | INFO | Training reference: D:\回归算法\dataset\five_fold\fold_1\train
+2026-08-27 10:30:40,776 | INFO | Output directory: D:\PTS-regression\experiments\labelled_post_combo_safety\run_20260827_103040_775848
+2026-08-27 10:30:51,493 | INFO | Prepared 336 inputs from 56 labelled test images
+2026-08-27 10:31:34,830 | INFO | Direct metrics: D:\PTS-regression\experiments\labelled_post_combo_safety\run_20260827_103040_775848\variant_metrics.csv
+2026-08-27 10:31:34,831 | INFO | TTA metrics: D:\PTS-regression\experiments\labelled_post_combo_safety\run_20260827_103040_775848\m3_fixed_tta_metrics.csv
+2026-08-27 10:31:34,833 | INFO | Safety evaluation completed; log: D:\PTS-regression\experiments\labelled_post_combo_safety\run_20260827_103040_775848\labelled_safety_evaluation_log.txt

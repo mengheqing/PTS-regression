@@ -1,0 +1,11 @@
+{
+  "variant": "side_trim_12px_each",
+  "fold_count": 5,
+  "methods": [
+    "mean_all_folds",
+    "mad_3p5_filter",
+    "grubbs_alpha_0p05_filter",
+    "grubbs_alpha_0p10_filter"
+  ],
+  "note": "Five fold predictions are model outputs, not independent biological replicates."
+}

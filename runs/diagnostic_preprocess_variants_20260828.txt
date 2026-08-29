@@ -1,0 +1,30 @@
+���� fold_1��D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_1\best_model.pth
+fold_1 ��ɣ���������16
+���� fold_2��D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_2\best_model.pth
+fold_2 ��ɣ���������16
+���� fold_3��D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_3\best_model.pth
+fold_3 ��ɣ���������16
+���� fold_4��D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_4\best_model.pth
+fold_4 ��ɣ���������16
+���� fold_5��D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_5\best_model.pth
+fold_5 ��ɣ���������16
+=== Sample No. 1 ===
+final mean= 0.338483 sd= 0.039082 folds= 0.389363,0.350927,0.281228,0.329562,0.341334
+combo mean= 0.340969 sd= 0.046640 folds= 0.375951,0.359833,0.259012,0.357209,0.352838
+l170_full mean= 0.330832 sd= 0.036925 folds= 0.375785,0.340579,0.273738,0.338169,0.325888
+raw mean= 0.373329 sd= 0.050833 folds= 0.391541,0.450879,0.316465,0.354172,0.353588
+=== Sample No. 2 ===
+final mean= 0.304560 sd= 0.070741 folds= 0.390217,0.252037,0.216583,0.350390,0.313571
+combo mean= 0.303238 sd= 0.071556 folds= 0.371787,0.270544,0.196119,0.357570,0.320168
+l170_full mean= 0.288679 sd= 0.063536 folds= 0.357923,0.244300,0.206773,0.340088,0.294310
+raw mean= 0.373172 sd= 0.058810 folds= 0.405172,0.403795,0.274424,0.418336,0.364130
+=== Sample No. 3 ===
+final mean= 0.244549 sd= 0.078370 folds= 0.305945,0.130930,0.195481,0.308441,0.281950
+combo mean= 0.254491 sd= 0.071177 folds= 0.317025,0.158169,0.202846,0.316696,0.277717
+l170_full mean= 0.258191 sd= 0.070184 folds= 0.315934,0.152937,0.223143,0.317561,0.281378
+raw mean= 0.558786 sd= 0.100087 folds= 0.661975,0.589820,0.499065,0.416377,0.626693
+=== Sample No. 4 ===
+final mean= 0.342419 sd= 0.070252 folds= 0.369601,0.223651,0.336465,0.383962,0.398415
+combo mean= 0.373246 sd= 0.049553 folds= 0.407506,0.306411,0.339774,0.385292,0.427245
+l170_full mean= 0.364381 sd= 0.061275 folds= 0.384155,0.259066,0.365865,0.405555,0.407263
+raw mean= 0.447586 sd= 0.013181 folds= 0.458806,0.456658,0.446440,0.425722,0.450306

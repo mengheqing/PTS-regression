@@ -1,0 +1,26 @@
+项目目录：D:\PTS-regression
+本次输出目录：D:\PTS-regression\runs\web_jobs\20260826_112658_b9a5093d\regression\RI_CFU_inference_20260826_112736_870608
+========== ConvNeXt-Tiny 五折 RI/浓度推理开始 ==========
+PTS 输入目录：D:\PTS-regression\runs\web_jobs\20260826_112658_b9a5093d\inference\predict_20260826_112714_560583\yolo11n-obb\roi_results
+映射 CSV：D:\PTS-regression\runs\web_jobs\20260826_112658_b9a5093d\inference\predict_20260826_112714_560583\yolo11n-obb\roi_results\qr_pts_mapping.csv
+模型目录：D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37
+预处理配置：D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\config_used.yaml
+工作曲线：D:\PTS-regression\data\work_curve\work_curve_fit.json
+输入 PTS 数量：4
+设备：cpu
+工作曲线方程：RI = 0.01596 + 0.0567 * log10(CFU/mL)
+线性有效范围：log10(CFU/mL)=(3.0, 7.0)
+加载 fold_1：D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_1\best_model.pth
+fold_1 完成，样本数：4
+加载 fold_2：D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_2\best_model.pth
+fold_2 完成，样本数：4
+加载 fold_3：D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_3\best_model.pth
+fold_3 完成，样本数：4
+加载 fold_4：D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_4\best_model.pth
+fold_4 完成，样本数：4
+加载 fold_5：D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_5\best_model.pth
+fold_5 完成，样本数：4
+========== ConvNeXt-Tiny 五折 RI/浓度推理完成 ==========
+结果 CSV：D:\PTS-regression\runs\web_jobs\20260826_112658_b9a5093d\regression\RI_CFU_inference_20260826_112736_870608\ri_cfu_predictions.csv
+结果数量：4
+运行日志：D:\PTS-regression\runs\web_jobs\20260826_112658_b9a5093d\regression\RI_CFU_inference_20260826_112736_870608\run_log.txt

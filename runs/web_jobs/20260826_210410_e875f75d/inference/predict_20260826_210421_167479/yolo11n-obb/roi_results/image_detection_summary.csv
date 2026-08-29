@@ -1,0 +1,2 @@
+﻿image,image_file,status,count_issue,match_method,qr_detections,pts_detections,matched_pairs,qr_crops,pts_crops,decoded_qr,decode_failures
+input,D:\PTS-regression\runs\web_jobs\20260826_210410_e875f75d\input\input.jpg,processed,,pca_order_then_center_distance,4,4,4,4,4,4,0

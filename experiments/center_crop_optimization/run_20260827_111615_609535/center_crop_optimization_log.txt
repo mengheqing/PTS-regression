@@ -1,0 +1,9 @@
+2026-08-27 11:16:15,609 | INFO | Center-crop optimization started
+2026-08-27 11:16:15,609 | INFO | Source manifest: D:\PTS-regression\experiments\all10_post_combo_optimization\run_20260827_102428_211727\variant_manifest.csv
+2026-08-27 11:16:15,609 | INFO | Models directory: D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37
+2026-08-27 11:16:15,609 | INFO | Run directory: D:\PTS-regression\experiments\center_crop_optimization\run_20260827_111615_609535
+2026-08-27 11:16:15,610 | INFO | Candidates: (('center_w180_h600', 180, 600), ('center_w200_h580', 200, 580), ('center_w180_h580', 180, 580), ('center_w170_h565', 170, 565), ('center_w160_h550', 160, 550), ('center_w150_h540', 150, 540))
+2026-08-27 11:16:16,206 | INFO | Prepared 280 inputs: 40 baseline + 6 candidates x 40 samples
+2026-08-27 11:16:24,928 | INFO | Starting five-fold inference on device=cpu
+2026-08-27 11:16:57,144 | INFO | Summary written: D:\PTS-regression\experiments\center_crop_optimization\run_20260827_111615_609535\center_crop_summary.csv
+2026-08-27 11:16:57,145 | INFO | Center-crop optimization completed; log: D:\PTS-regression\experiments\center_crop_optimization\run_20260827_111615_609535\center_crop_optimization_log.txt

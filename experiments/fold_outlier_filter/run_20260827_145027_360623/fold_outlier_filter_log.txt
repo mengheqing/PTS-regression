@@ -1,0 +1,6 @@
+2026-08-27 14:50:27,361 | INFO | Five-fold outlier-filter experiment started
+2026-08-27 14:50:27,361 | INFO | Predictions CSV: D:\PTS-regression\experiments\side_trim_optimization\run_20260827_140816_627164\side_trim_predictions.csv
+2026-08-27 14:50:27,361 | INFO | Variant: side_trim_12px_each
+2026-08-27 14:50:27,361 | INFO | Run directory: D:\PTS-regression\experiments\fold_outlier_filter\run_20260827_145027_360623
+2026-08-27 14:50:27,381 | INFO | Summary written: D:\PTS-regression\experiments\fold_outlier_filter\run_20260827_145027_360623\fold_outlier_filter_summary.csv
+2026-08-27 14:50:27,381 | INFO | Five-fold outlier-filter experiment completed; log: D:\PTS-regression\experiments\fold_outlier_filter\run_20260827_145027_360623\fold_outlier_filter_log.txt

@@ -1,0 +1,23 @@
+========== YOLO11n-OBB 检测、裁剪、配对开始 ==========
+模型权重：D:\PTS-regression\models\detection\yolo11n-obb\weights\best.pt
+原始照片：D:\PTS-regression\runs\web_jobs\20260829_112335_b4e34c63\input\input.jpg
+照片数量：1
+设备：cpu
+conf=0.6, imgsz=1536
+pyzbar 可用：True
+QR candidate idx=0: method=pyzbar_orig, seconds=0.1078, sample_no=1
+QR candidate idx=1: method=pyzbar_orig, seconds=0.1028, sample_no=4
+QR candidate idx=2: method=pyzbar_gray, seconds=0.3051, sample_no=2
+QR candidate idx=3: method=pyzbar_gray, seconds=0.3117, sample_no=3
+QR candidate idx=8: method=decode_timeout, seconds=3.0088, sample_no=
+ℹ️ input: 候选筛选，QR=5→4，PTS=4→4，继续配对
+✅ input pair=1: QR idx=0 <-> PTS idx=6, cost=0.957, qr_text=Sample No. 1, pts_preprocess=perspective_plus_illumination_plus_median_l_170_plus_side_trim_12px
+✅ input pair=2: QR idx=2 <-> PTS idx=7, cost=0.965, qr_text=Sample No. 2, pts_preprocess=perspective_plus_illumination_plus_median_l_170_plus_side_trim_12px
+✅ input pair=3: QR idx=3 <-> PTS idx=4, cost=0.973, qr_text=Sample No. 3, pts_preprocess=perspective_plus_illumination_plus_median_l_170_plus_side_trim_12px
+✅ input pair=4: QR idx=1 <-> PTS idx=5, cost=0.994, qr_text=Sample No. 4, pts_preprocess=perspective_plus_illumination_plus_median_l_170_plus_side_trim_12px
+========== YOLO11n-OBB 检测、裁剪、配对完成 ==========
+ROI 目录：D:\PTS-regression\runs\web_jobs\20260829_112335_b4e34c63\inference\predict_20260829_112352_903689\yolo11n-obb\roi_results
+配对 CSV：D:\PTS-regression\runs\web_jobs\20260829_112335_b4e34c63\inference\predict_20260829_112352_903689\yolo11n-obb\roi_results\qr_pts_mapping.csv
+有效 PTS 裁剪图：4
+二维码成功/失败：4/0
+本次耗时（秒）：10.07

@@ -1,0 +1,10 @@
+﻿image,stage,obb_idx,class_id,confidence,center_x,center_y,sample_no,qr_text,decode_method,candidate_file,selected,selection_reason,selection_score,selection_status
+input,qr,0,0,0.984837,1682.395,1384.448,4,Sample No. 4,pyzbar_orig_rot0,input_QR_candidate_idx0_Sample No. 4.jpg,True,selected_unique_sample_no_and_layout,0.014452,selected_unique_sample_no_and_layout
+input,qr,1,0,0.980122,1344.453,1382.431,3,Sample No. 3,pyzbar_otsu_rot0,input_QR_candidate_idx1_Sample No. 3.jpg,True,selected_unique_sample_no_and_layout,0.014452,selected_unique_sample_no_and_layout
+input,qr,2,0,0.975994,657.272,1373.117,1,Sample No. 1,opencv_orig_rot0,input_QR_candidate_idx2_Sample No. 1.jpg,True,selected_unique_sample_no_and_layout,0.014452,selected_unique_sample_no_and_layout
+input,qr,3,0,0.972618,997.996,1372.531,2,Sample No. 2,opencv_orig_rot0,input_QR_candidate_idx3_Sample No. 2.jpg,True,selected_unique_sample_no_and_layout,0.014452,selected_unique_sample_no_and_layout
+input,qr,8,0,0.728217,1015.929,3641.865,,,decode_failed,input_QR_candidate_idx8_DECODE_FAIL.jpg,False,sample_no_not_in_1_to_4,0.014452,selected_unique_sample_no_and_layout
+input,pts,4,1,0.926921,615.626,1768.674,,,,,True,exact_pts_count,,exact_pts_count
+input,pts,5,1,0.903616,1319.922,1777.150,,,,,True,exact_pts_count,,exact_pts_count
+input,pts,6,1,0.883115,968.330,1772.465,,,,,True,exact_pts_count,,exact_pts_count
+input,pts,7,1,0.875323,1670.693,1788.449,,,,,True,exact_pts_count,,exact_pts_count

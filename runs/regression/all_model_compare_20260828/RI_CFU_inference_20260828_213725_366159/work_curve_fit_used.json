@@ -1,0 +1,37 @@
+{
+  "model": "linear",
+  "equation": "RI = intercept + slope * lgC_CFU_per_mL",
+  "independent_variable": "lgC_CFU_per_mL",
+  "independent_variable_definition": "lgC_CFU_per_mL = log10(CFU/mL)",
+  "dependent_variable": "RI",
+  "intercept": 0.01596,
+  "intercept_standard_error": 0.01179,
+  "slope": 0.0567,
+  "slope_standard_error": 0.00231,
+  "weighting": "instrument (=1/e_i^2)",
+  "residual_sum_of_squares": 0.56828,
+  "pearson_r": 0.99424,
+  "r_squared": 0.98852,
+  "adjusted_r_squared": 0.98688,
+  "raw_data_file": "work_curve_points.csv",
+  "raw_data_columns": {
+    "first": "lgC_CFU_per_mL",
+    "second": "RI",
+    "third": "measured_SD"
+  },
+  "reverse_equation": "CFU/mL = 10^((RI - intercept) / slope)",
+  "valid_lgC_range": [
+    3.0,
+    7.0
+  ],
+  "valid_cfu_ml_range": [
+    1000.0,
+    10000000.0
+  ],
+  "source": "用户提供的工作曲线图和原始数据图",
+  "notes": [
+    "measured_SD 是每个 lgC 点的测量标准差，用于保存误差数据。",
+    "工作曲线反推浓度时，RI 应优先限制在拟合工作范围内；超出范围的结果应标记为外推。",
+    "本文件保存的是图中给出的拟合参数，没有根据截图数据重新拟合。"
+  ]
+}

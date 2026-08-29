@@ -1,0 +1,10 @@
+﻿image,stage,obb_idx,class_id,confidence,center_x,center_y,sample_no,qr_text,decode_method,decode_seconds,candidate_file,selected,selection_reason,selection_score,selection_status
+微信图片_20260828205639_16_202,qr,0,0,0.992678,777.770,1789.831,1,Sample No. 1,pyzbar_orig,0.0186,微信图片_20260828205639_16_202_QR_candidate_idx0_Sample No. 1.jpg,True,selected_unique_sample_no_and_layout,0.016521,selected_unique_sample_no_and_layout
+微信图片_20260828205639_16_202,qr,1,0,0.986003,1778.518,1741.320,4,Sample No. 4,pyzbar_orig,0.0167,微信图片_20260828205639_16_202_QR_candidate_idx1_Sample No. 4.jpg,True,selected_unique_sample_no_and_layout,0.016521,selected_unique_sample_no_and_layout
+微信图片_20260828205639_16_202,qr,2,0,0.975320,1107.566,1775.881,2,Sample No. 2,pyzbar_orig,0.0161,微信图片_20260828205639_16_202_QR_candidate_idx2_Sample No. 2.jpg,True,selected_unique_sample_no_and_layout,0.016521,selected_unique_sample_no_and_layout
+微信图片_20260828205639_16_202,qr,3,0,0.968879,1438.743,1754.281,3,Sample No. 3,pyzbar_gray,0.0465,微信图片_20260828205639_16_202_QR_candidate_idx3_Sample No. 3.jpg,True,selected_unique_sample_no_and_layout,0.016521,selected_unique_sample_no_and_layout
+微信图片_20260828205639_16_202,qr,8,0,0.840770,1353.832,274.513,,,decode_failed,0.9833,微信图片_20260828205639_16_202_QR_candidate_idx8_DECODE_FAIL.jpg,False,sample_no_not_in_1_to_4,0.016521,selected_unique_sample_no_and_layout
+微信图片_20260828205639_16_202,pts,4,1,0.919548,1435.006,2143.935,,,,0.0000,,True,exact_pts_count,,exact_pts_count
+微信图片_20260828205639_16_202,pts,5,1,0.913638,1781.692,2139.207,,,,0.0000,,True,exact_pts_count,,exact_pts_count
+微信图片_20260828205639_16_202,pts,6,1,0.907204,756.187,2172.419,,,,0.0000,,True,exact_pts_count,,exact_pts_count
+微信图片_20260828205639_16_202,pts,7,1,0.906810,1094.915,2162.118,,,,0.0000,,True,exact_pts_count,,exact_pts_count

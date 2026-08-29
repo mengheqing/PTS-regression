@@ -1,0 +1,2 @@
+﻿variant,sample_count,mae,rmse,mean_signed_error,pearson_r,mean_ri_model_sd,median_ri_model_sd,mae_delta_vs_baseline,rmse_delta_vs_baseline,mean_sd_delta_vs_baseline
+m3_fixed_tta_ensemble,56,0.02022722173,0.02994867883,0.003196470986,0.9960134052,0.01038927929,0.007822539928,0.003366067889,0.0050098398,-0.000479293863
