@@ -463,7 +463,7 @@ def request_too_large(_error):
 
 
 if __name__ == "__main__":
-    host = os.getenv("PTS_LOCAL_HOST", "127.0.0.1")
-    port = int(os.getenv("PTS_LOCAL_PORT", "5000"))
+    host = os.getenv("PTS_LOCAL_HOST", "0.0.0.0")
+    port = int(os.getenv("PTS_LOCAL_PORT", "10086"))
     logger.info("Starting local Flask server at http://%s:%s", host, port)
     app.run(host=host, port=port, debug=False, threaded=True)
