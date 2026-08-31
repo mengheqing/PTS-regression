@@ -477,11 +477,33 @@ def request_too_large(_error):
 if __name__ == "__main__":
     host = os.getenv("PTS_LOCAL_HOST", "0.0.0.0")
     port = int(os.getenv("PTS_LOCAL_PORT", "10086"))
-    logger.info("Starting local Flask server at http://%s:%s", host, port)
+    cert_file = os.getenv("PTS_SSL_CERT_FILE")
+    key_file = os.getenv("PTS_SSL_KEY_FILE")
+    ssl_context = None
+    scheme = "http"
+
+    if cert_file or key_file:
+        if not cert_file or not key_file:
+            raise RuntimeError(
+                "PTS_SSL_CERT_FILE and PTS_SSL_KEY_FILE must be set together."
+            )
+
+        cert_path = Path(cert_file).expanduser()
+        key_path = Path(key_file).expanduser()
+        if not cert_path.is_file():
+            raise FileNotFoundError(f"TLS certificate file not found: {cert_path}")
+        if not key_path.is_file():
+            raise FileNotFoundError(f"TLS private key file not found: {key_path}")
+
+        ssl_context = (str(cert_path), str(key_path))
+        scheme = "https"
+
+    logger.info("Starting local Flask server at %s://%s:%s", scheme, host, port)
     app.run(
         host=host,
         port=port,
         debug=False,
         threaded=False,
         processes=1,
+        ssl_context=ssl_context,
     )
