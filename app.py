@@ -1,9 +1,10 @@
 """Single-threaded local Flask web application for the PTS RI/concentration pipeline.
 
 This is intentionally a local-debug server. It does not require the cloud
-deployment, TLS certificates, reverse geocoding credentials, or the old binary
-classification service. Each request creates an isolated job directory and
-launches the two project inference scripts in sequence:
+deployment, TLS certificates, or the old binary classification service. When
+GEO_APPCODE is provided, the server also exposes the reverse-geocoding API used
+by the mobile page. Each request creates an isolated job directory and launches
+the two project inference scripts in sequence:
 
     uploaded photo -> YOLO11n-OBB -> ConvNeXt-Tiny 5-fold -> RI/CFU results
 
@@ -22,8 +23,11 @@ import datetime as dt
 import json
 import logging
 import os
+import ssl
 import subprocess
 import sys
+import urllib.parse
+import urllib.request
 import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -70,6 +74,18 @@ app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024
 
 _JOBS: Dict[str, Dict[str, Any]] = {}
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
+GEO_APPCODE = os.getenv("GEO_APPCODE", "").strip()
+GEO_API_URL = os.getenv(
+    "GEO_API_URL", "https://dizhi.market.alicloudapi.com/location_address"
+)
+_geo_ssl_context = None
+
+
+def _get_geo_ssl_context() -> ssl.SSLContext:
+    global _geo_ssl_context
+    if _geo_ssl_context is None:
+        _geo_ssl_context = ssl.create_default_context()
+    return _geo_ssl_context
 SINGLE_THREAD_ENV_VARS = (
     "OMP_NUM_THREADS",
     "MKL_NUM_THREADS",
@@ -378,6 +394,65 @@ def index_cn():
 def index_en():
     """Serve the mobile English app."""
     return send_from_directory(str(STATIC_DIR), "mobile-test.html")
+
+
+@app.route("/api/reverse-geocode", methods=["GET"])
+def api_reverse_geocode():
+    """Convert browser coordinates to a province-and-city display string."""
+    lat = request.args.get("lat", "").strip()
+    lng = request.args.get("lng", "").strip()
+    if not lat or not lng:
+        return jsonify({"success": False, "error": "缺少 lat 或 lng 参数。"}), 400
+
+    try:
+        lat_value = float(lat)
+        lng_value = float(lng)
+    except ValueError:
+        return jsonify({"success": False, "error": "lat 或 lng 不是有效数字。"}), 400
+
+    if not -90 <= lat_value <= 90 or not -180 <= lng_value <= 180:
+        return jsonify({"success": False, "error": "lat 或 lng 超出有效范围。"}), 400
+
+    if not GEO_APPCODE:
+        logger.error("Reverse geocoding is unavailable: GEO_APPCODE is not configured")
+        return (
+            jsonify({"success": False, "error": "服务器尚未配置逆地理编码服务。"}),
+            503,
+        )
+
+    query = urllib.parse.urlencode({"lng": lng, "lat": lat, "from": "1"})
+    url = f"{GEO_API_URL}?{query}"
+    req = urllib.request.Request(
+        url,
+        headers={"Authorization": f"APPCODE {GEO_APPCODE}"},
+    )
+
+    try:
+        with urllib.request.urlopen(
+            req, timeout=10, context=_get_geo_ssl_context()
+        ) as response:
+            data = json.loads(response.read().decode("utf-8"))
+    except Exception:
+        logger.exception("Reverse geocoding request failed for lat=%s lng=%s", lat, lng)
+        return jsonify({"success": False, "error": "逆地理编码请求失败。"}), 502
+
+    body = data.get("showapi_res_body", {})
+    if body.get("ret_code") != 0:
+        message = str(body.get("msg") or "查询失败")
+        logger.error(
+            "Reverse geocoding service returned failure for lat=%s lng=%s: %s",
+            lat,
+            lng,
+            message,
+        )
+        return jsonify({"success": False, "error": f"逆地理编码服务返回失败：{message}"}), 502
+
+    address_component = body.get("addressComponent", {})
+    province = str(address_component.get("province") or "")
+    city = str(address_component.get("city") or "")
+    address = (province + city).strip() or "Unknown"
+    logger.info("Reverse geocoding succeeded for lat=%s lng=%s: %s", lat, lng, address)
+    return jsonify({"success": True, "address": address})
 
 
 @app.route("/mobile-test")
