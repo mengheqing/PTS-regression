@@ -28,7 +28,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, jsonify, redirect, request, send_from_directory
 from werkzeug.utils import secure_filename
 
 
@@ -362,31 +362,36 @@ def decode_json_image(data: Dict[str, Any]) -> tuple[bytes, str]:
 
 @app.route("/")
 def index():
-    return send_from_directory(str(STATIC_DIR), "index.html")
+    """Use the mobile Chinese app as the default web entry point."""
+    return redirect("/cn/")
 
 
+@app.route("/cn")
 @app.route("/cn/")
 def index_cn():
-    return send_from_directory(str(STATIC_DIR), "index.html")
+    """Serve the mobile Chinese app."""
+    return send_from_directory(str(STATIC_DIR), "mobile-test.html")
 
 
+@app.route("/en")
 @app.route("/en/")
 def index_en():
-    return send_from_directory(str(STATIC_DIR), "index.html")
+    """Serve the mobile English app."""
+    return send_from_directory(str(STATIC_DIR), "mobile-test.html")
 
 
 @app.route("/mobile-test")
 @app.route("/mobile-test/")
 def mobile_test():
-    """Serve the mobile-layout local test page without replacing the main UI."""
-    return send_from_directory(str(STATIC_DIR), "mobile-test.html")
+    """Keep the former mobile test URL as an alias for the Chinese app."""
+    return redirect("/cn/")
 
 
 @app.route("/mobile-test/en")
 @app.route("/mobile-test/en/")
 def mobile_test_en():
-    """Serve the English variant of the mobile-layout local test page."""
-    return send_from_directory(str(STATIC_DIR), "mobile-test.html")
+    """Keep the former English mobile test URL as an alias."""
+    return redirect("/en/")
 
 
 @app.route("/api/health", methods=["GET"])

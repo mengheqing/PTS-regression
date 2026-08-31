@@ -468,7 +468,7 @@
       // ===== 语言检测 =====
       var lang = "cn";
       var pathParts = window.location.pathname.split("/").filter(function(part) { return part; });
-      if (pathParts[pathParts.length - 1] === "en") lang = "en";
+      if (pathParts.indexOf("en") !== -1) lang = "en";
 
       // ===== 中英文字典 =====
       var i18n = {
@@ -1477,7 +1477,7 @@
         document.addEventListener("visibilitychange", function() { if (document.hidden) closeCameraModal(); });
 
         document.getElementById("langSwitch").addEventListener("click", function() {
-          var target = lang === "cn" ? "/mobile-test/en/" : "/mobile-test/";
+          var target = lang === "cn" ? "/en/" : "/cn/";
           window.location.href = target;
         });
 
