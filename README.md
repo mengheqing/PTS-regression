@@ -156,7 +156,7 @@ D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_4\b
 D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_5\best_model.pth
 ```
 
-浓度使用当前工作曲线反算：`CFU/mL = 10^((RI - 0.01596) / 0.0567)`。结果保存到：
+浓度按 2026-11-30 版工作曲线反算 `CFU/mL = 10^((RI - 0.004111037488404) / 0.061846124999556)`。结果保存到：
 
 ```text
 D:\PTS-regression\runs\regression\RI_CFU_inference_时间戳\ri_cfu_predictions.csv
