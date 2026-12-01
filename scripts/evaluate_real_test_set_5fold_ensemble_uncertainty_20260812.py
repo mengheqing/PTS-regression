@@ -432,19 +432,31 @@ def predict_five_folds(
     paths = [row["pts_path"] for row in input_rows]
     use_amp = device.type == "cuda" and bool(config.get("amp", True))
     fold_predictions = []
+    model_build_seconds = 0.0
+    checkpoint_seconds = 0.0
+    preprocess_seconds = 0.0
+    forward_seconds = 0.0
 
+    folds_started_at = time.perf_counter()
     for fold_index, checkpoint_path in enumerate(checkpoint_paths, start=1):
         print(f"加载 fold_{fold_index}：{checkpoint_path}")
+        model_started_at = time.perf_counter()
         model = create_model(config, device)
+        model_built_at = time.perf_counter()
         load_checkpoint(model, checkpoint_path, device)
+        checkpoint_loaded_at = time.perf_counter()
+        model_build_seconds += model_built_at - model_started_at
+        checkpoint_seconds += checkpoint_loaded_at - model_built_at
         model.eval()
         predictions = []
         with torch.no_grad():
             for start in range(0, len(paths), batch_size):
+                preprocess_started_at = time.perf_counter()
                 batch_paths = paths[start : start + batch_size]
                 images = torch.stack(
                     [load_image_tensor(path, transform) for path in batch_paths]
                 ).to(device, non_blocking=device.type == "cuda")
+                images_prepared_at = time.perf_counter()
                 context = (
                     torch.autocast(device_type="cuda", dtype=torch.float16)
                     if use_amp
@@ -453,6 +465,9 @@ def predict_five_folds(
                 with context:
                     output = model(images).reshape(-1)
                 predictions.extend(output.float().cpu().numpy().tolist())
+                predictions_collected_at = time.perf_counter()
+                preprocess_seconds += images_prepared_at - preprocess_started_at
+                forward_seconds += predictions_collected_at - images_prepared_at
         fold_predictions.append(np.asarray(predictions, dtype=float))
         print(f"fold_{fold_index} 完成，样本数：{len(predictions)}")
         del model
@@ -462,6 +477,13 @@ def predict_five_folds(
     matrix = np.vstack(fold_predictions)
     if matrix.shape != (FOLD_COUNT, len(input_rows)):
         raise RuntimeError(f"Unexpected five-fold prediction matrix shape: {matrix.shape}")
+    print(
+        f"[耗时] 回归五折合计={time.perf_counter() - folds_started_at:.3f} 秒 | "
+        f"创建模型={model_build_seconds:.3f} 秒 | "
+        f"读权重={checkpoint_seconds:.3f} 秒 | "
+        f"图像预处理与搬运={preprocess_seconds:.3f} 秒 | "
+        f"模型计算与结果取回={forward_seconds:.3f} 秒"
+    )
     return matrix
 
 

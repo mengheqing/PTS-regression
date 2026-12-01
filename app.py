@@ -26,6 +26,7 @@ import os
 import ssl
 import subprocess
 import sys
+import time
 import urllib.parse
 import urllib.request
 import uuid
@@ -124,6 +125,13 @@ def append_job_message(job_id: str, text: str) -> None:
         log_file.write(f"[{item['time']}] {message}\n")
 
 
+def append_job_timing(job_id: str, text: str) -> None:
+    try:
+        append_job_message(job_id, f"[耗时] {text}")
+    except OSError:
+        logger.exception("Cannot write timing log for job %s", job_id)
+
+
 def update_job(job_id: str, **changes: Any) -> None:
     job = _JOBS.get(job_id)
     if job is None:
@@ -175,6 +183,7 @@ def run_command(job_id: str, command: List[str], stage: str) -> None:
     child_env["PYTHONIOENCODING"] = "utf-8"
     for variable in SINGLE_THREAD_ENV_VARS:
         child_env[variable] = "1"
+    started_at = time.perf_counter()
     process = subprocess.Popen(
         command,
         cwd=str(PROJECT_ROOT),
@@ -187,12 +196,31 @@ def run_command(job_id: str, command: List[str], stage: str) -> None:
         bufsize=1,
     )
     assert process.stdout is not None
+    first_output_at = None
+    last_output_at = None
     try:
         for line in process.stdout:
-            append_job_message(job_id, line.rstrip("\r\n"))
+            line = line.rstrip("\r\n")
+            if line.strip():
+                last_output_at = time.perf_counter()
+                if first_output_at is None:
+                    first_output_at = last_output_at
+            append_job_message(job_id, line)
     finally:
         process.stdout.close()
     return_code = process.wait()
+    finished_at = time.perf_counter()
+    output_timing = "首条输出=无"
+    if first_output_at is not None and last_output_at is not None:
+        output_timing = (
+            f"启动到首条输出={first_output_at - started_at:.3f} 秒 | "
+            f"首条到末条输出={last_output_at - first_output_at:.3f} 秒 | "
+            f"末条输出到退出={finished_at - last_output_at:.3f} 秒"
+        )
+    append_job_timing(
+        job_id,
+        f"{stage} | 子进程合计={finished_at - started_at:.3f} 秒 | {output_timing}",
+    )
     if return_code != 0:
         raise RuntimeError(f"{stage} 进程退出，return code={return_code}")
     append_job_message(job_id, f"{stage}完成。")
@@ -301,6 +329,7 @@ def run_job(job_id: str) -> None:
     input_path = Path(job["input_path"])
     detection_root = job_dir / "inference"
     regression_root = job_dir / "regression"
+    job_started_at = time.perf_counter()
     try:
         update_job(job_id, status="running", stage="detection", progress=5)
         append_job_message(job_id, "本地任务已启动，准备进行 YOLO11n-OBB 检测。")
@@ -347,6 +376,10 @@ def run_job(job_id: str) -> None:
             stage="failed",
             progress=100,
             error=str(error),
+        )
+    finally:
+        append_job_timing(
+            job_id, f"任务合计={time.perf_counter() - job_started_at:.3f} 秒"
         )
 
 
