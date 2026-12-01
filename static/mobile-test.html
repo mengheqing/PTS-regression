@@ -1263,12 +1263,28 @@
         updateLoadingText(localJobStageText(job) + " (" + progress + "%)");
       }
 
+      async function submitLocalJob(photoBlob) {
+        var form = new FormData();
+        form.append("image", photoBlob, photoBlob.name || "input.jpg");
+        var submitResponse = await fetch(CONFIG.predictionEndpoint, { method: "POST", body: form });
+        var submitData = await submitResponse.json();
+        if (!submitResponse.ok || !submitData.success) {
+          throw new Error(submitData.error || (t.upload_failed + submitResponse.status));
+        }
+        return submitData.job_id;
+      }
+
+      async function fetchLocalJob(jobId) {
+        var response = await fetch(CONFIG.jobEndpoint + encodeURIComponent(jobId));
+        var job = await response.json();
+        if (!response.ok || !job.success) throw new Error(job.error || "读取本地任务状态失败");
+        return job;
+      }
+
       async function pollLocalJob() {
         while (state.jobId) {
           try {
-            var response = await fetch(CONFIG.jobEndpoint + encodeURIComponent(state.jobId));
-            var job = await response.json();
-            if (!response.ok || !job.success) throw new Error(job.error || "读取本地任务状态失败");
+            var job = await fetchLocalJob(state.jobId);
             updateLoadingFromJob(job);
             if (job.status !== "queued" && job.status !== "running") return job;
           } catch (error) {
@@ -1287,15 +1303,7 @@
         elements.resultBox.innerHTML = '<div class="result-empty">' + escapeHtml(t.uploading) + '</div>';
 
         try {
-          var form = new FormData();
-          form.append("image", state.photoBlob, state.photoBlob.name || "input.jpg");
-          var submitResponse = await fetch(CONFIG.predictionEndpoint, { method: "POST", body: form });
-          var submitData = await submitResponse.json();
-          if (!submitResponse.ok || !submitData.success) {
-            throw new Error(submitData.error || (t.upload_failed + submitResponse.status));
-          }
-
-          state.jobId = submitData.job_id;
+          state.jobId = await submitLocalJob(state.photoBlob);
           var job = await pollLocalJob();
           if (!job) return;
           if (job.status === "failed") throw new Error(job.error || t.loading_failed);
