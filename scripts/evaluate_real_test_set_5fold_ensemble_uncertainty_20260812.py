@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 import re
@@ -61,6 +62,8 @@ IMAGE_EXTENSIONS = {
 MEAN = [0.485, 0.456, 0.406]
 STD = [0.229, 0.224, 0.225]
 FOLD_COUNT = 5
+INFERENCE_WEIGHTS_DIRECTORY = "inference_weights"
+INFERENCE_WEIGHTS_MANIFEST = "manifest.json"
 
 
 class Tee:
@@ -372,9 +375,15 @@ def load_input_rows(roi_dir: Path, mapping_csv: Path | None) -> list[dict]:
     return rows
 
 
-def discover_checkpoint_paths(models_dir: Path) -> list[Path]:
-    models_dir = resolve_project_path(models_dir)
-    paths = [models_dir / f"fold_{index}" / "best_model.pth" for index in range(1, FOLD_COUNT + 1)]
+def fold_checkpoint_paths(models_dir: Path) -> list[Path]:
+    return [
+        models_dir / f"fold_{index}" / "best_model.pth"
+        for index in range(1, FOLD_COUNT + 1)
+    ]
+
+
+def discover_original_checkpoints(models_dir: Path) -> list[Path]:
+    paths = fold_checkpoint_paths(resolve_project_path(models_dir))
     missing = [path for path in paths if not path.is_file()]
     if missing:
         raise FileNotFoundError(
@@ -382,6 +391,63 @@ def discover_checkpoint_paths(models_dir: Path) -> list[Path]:
             + "; ".join(str(path) for path in missing)
         )
     return paths
+
+
+def checkpoint_file_info(paths: list[Path]) -> list[dict[str, int]]:
+    files = []
+    for path in paths:
+        info = path.stat()
+        files.append(
+            {
+                "size": info.st_size,
+                "mtime_ns": info.st_mtime_ns,
+                "ctime_ns": info.st_ctime_ns,
+                "device": info.st_dev,
+                "inode": info.st_ino,
+            }
+        )
+    return files
+
+
+def inference_source_info(paths: list[Path]) -> dict:
+    return {
+        "files": checkpoint_file_info(paths),
+        "torch_version": str(torch.__version__),
+    }
+
+
+def inference_checkpoint_directory(models_dir: Path, source_info: dict) -> Path:
+    fingerprint = hashlib.sha256(
+        json.dumps(source_info, sort_keys=True).encode("utf-8")
+    ).hexdigest()
+    return models_dir / INFERENCE_WEIGHTS_DIRECTORY / fingerprint
+
+
+def discover_exported_checkpoints(directory: Path, source_info: dict) -> list[Path] | None:
+    paths = fold_checkpoint_paths(directory)
+    try:
+        manifest = json.loads((directory / INFERENCE_WEIGHTS_MANIFEST).read_text(encoding="utf-8"))
+        if manifest == {"source": source_info, "files": checkpoint_file_info(paths)}:
+            return paths
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def discover_checkpoint_paths(models_dir: Path) -> list[Path]:
+    models_dir = resolve_project_path(models_dir)
+    originals = discover_original_checkpoints(models_dir)
+    try:
+        source_info = inference_source_info(originals)
+        directory = inference_checkpoint_directory(models_dir, source_info)
+        exported = discover_exported_checkpoints(directory, source_info)
+        if exported is not None:
+            print("权重类型：推理专用")
+            return exported
+    except OSError:
+        pass
+    print("权重类型：原始训练包")
+    return originals
 
 
 def create_model(config: dict, device: torch.device) -> nn.Module:
@@ -397,20 +463,22 @@ def create_model(config: dict, device: torch.device) -> nn.Module:
     return model.to(device)
 
 
+def extract_model_state_dict(checkpoint, checkpoint_path: Path) -> dict:
+    if isinstance(checkpoint, dict) and "model_state_dict" in checkpoint:
+        return checkpoint["model_state_dict"]
+    if isinstance(checkpoint, dict) and "state_dict" in checkpoint:
+        return checkpoint["state_dict"]
+    if isinstance(checkpoint, dict):
+        return checkpoint
+    raise ValueError(f"Unsupported checkpoint format: {checkpoint_path}")
+
+
 def load_checkpoint(model: nn.Module, checkpoint_path: Path, device: torch.device) -> None:
     try:
         checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=True)
     except TypeError:
         checkpoint = torch.load(checkpoint_path, map_location=device)
-    if isinstance(checkpoint, dict) and "model_state_dict" in checkpoint:
-        state_dict = checkpoint["model_state_dict"]
-    elif isinstance(checkpoint, dict) and "state_dict" in checkpoint:
-        state_dict = checkpoint["state_dict"]
-    elif isinstance(checkpoint, dict):
-        state_dict = checkpoint
-    else:
-        raise ValueError(f"Unsupported checkpoint format: {checkpoint_path}")
-    model.load_state_dict(state_dict)
+    model.load_state_dict(extract_model_state_dict(checkpoint, checkpoint_path))
 
 
 def load_image_tensor(path: Path, transform) -> torch.Tensor:
