@@ -924,6 +924,144 @@ def extract_obb_candidates(obb_detections) -> tuple[list[dict], list[dict]]:
     return qr_raw_list, pts_raw_list
 
 
+def save_pair_crops(
+    roi_dir: Path,
+    image_name: str,
+    pair_id: int,
+    qr_obb_idx: int,
+    qr_text: str,
+    *,
+    qr_crop: np.ndarray,
+    pts_final: np.ndarray,
+    pts_combo: np.ndarray,
+    pts_l170: np.ndarray,
+    pts_raw_final: np.ndarray,
+) -> dict[str, str]:
+    """Save the crops for a matched pair and return their mapping filenames."""
+    safe_text = sanitize_filename(qr_text, max_len=60)
+    qr_file = (
+        f"{image_name}_pair{pair_id}_QR_idx{qr_obb_idx}_{safe_text}.jpg"
+    )
+    pts_file = f"{image_name}_pair{pair_id}_PTS_QRcode_{safe_text}.jpg"
+    pts_combo_file = (
+        f"{image_name}_pair{pair_id}_PTS_combo_QRcode_{safe_text}.jpg"
+    )
+    pts_l170_file = (
+        f"{image_name}_pair{pair_id}_PTS_l170_full_QRcode_{safe_text}.jpg"
+    )
+    pts_raw_file = (
+        f"{image_name}_pair{pair_id}_PTS_raw_QRcode_{safe_text}.jpg"
+    )
+    qr_path = roi_dir / qr_file
+    pts_path = roi_dir / pts_file
+    pts_combo_path = roi_dir / pts_combo_file
+    pts_l170_path = roi_dir / pts_l170_file
+    pts_raw_path = roi_dir / pts_raw_file
+    if not cv2.imwrite(str(qr_path), qr_crop):
+        raise IOError(f"Failed to save QR crop: {qr_path}")
+    if not cv2.imwrite(str(pts_path), pts_final):
+        raise IOError(f"Failed to save PTS crop: {pts_path}")
+    if not cv2.imwrite(str(pts_combo_path), pts_combo):
+        raise IOError(
+            f"Failed to save pre-normalization PTS crop: {pts_combo_path}"
+        )
+    if not cv2.imwrite(str(pts_l170_path), pts_l170):
+        raise IOError(
+            f"Failed to save full-width L=170 PTS crop: {pts_l170_path}"
+        )
+    if not cv2.imwrite(str(pts_raw_path), pts_raw_final):
+        raise IOError(f"Failed to save raw PTS crop: {pts_raw_path}")
+    return {
+        "qr_file": qr_file,
+        "pts_file": pts_file,
+        "pts_combo_file": pts_combo_file,
+        "pts_l170_file": pts_l170_file,
+        "pts_raw_file": pts_raw_file,
+    }
+
+
+def write_detection_csvs(
+    roi_dir: Path,
+    mapping_rows: list[dict],
+    candidate_selection_rows: list[dict],
+    image_summary_rows: list[dict],
+) -> tuple[Path, Path, Path]:
+    """Write the mapping, candidate audit, and image summary CSV files."""
+    mapping_csv = roi_dir / "qr_pts_mapping.csv"
+    write_csv(
+        mapping_csv,
+        [
+            "image",
+            "pair_id",
+            "qr_obb_idx",
+            "pts_obb_idx",
+            "match_cost",
+            "match_method",
+            "qr_conf",
+            "pts_conf",
+            "qr_text",
+            "decode_method",
+            "qr_file",
+            "pts_file",
+            "pts_combo_file",
+            "pts_l170_file",
+            "pts_raw_file",
+            "pts_preprocess",
+            "pts_source_median_l",
+            "pts_target_median_l",
+            "pts_brightness_gain",
+            "pts_side_trim_px",
+        ],
+        mapping_rows,
+    )
+    candidate_selection_csv = roi_dir / "candidate_selection.csv"
+    write_csv(
+        candidate_selection_csv,
+        [
+            "image",
+            "stage",
+            "obb_idx",
+            "class_id",
+            "confidence",
+            "center_x",
+            "center_y",
+            "sample_no",
+            "qr_text",
+            "decode_method",
+            "decode_seconds",
+            "candidate_file",
+            "selected",
+            "selection_reason",
+            "selection_score",
+            "selection_status",
+        ],
+        candidate_selection_rows,
+    )
+    image_summary_csv = roi_dir / "image_detection_summary.csv"
+    write_csv(
+        image_summary_csv,
+        [
+            "image",
+            "image_file",
+            "status",
+            "count_issue",
+            "match_method",
+            "qr_detections",
+            "pts_detections",
+            "qr_selected",
+            "pts_selected",
+            "selection_status",
+            "matched_pairs",
+            "qr_crops",
+            "pts_crops",
+            "decoded_qr",
+            "decode_failures",
+        ],
+        image_summary_rows,
+    )
+    return mapping_csv, candidate_selection_csv, image_summary_csv
+
+
 def run_pipeline(
     source_path: Path,
     model_path: Path,
@@ -1194,39 +1332,18 @@ def run_pipeline(
                             row["decode_failures"] += 1
                             qr_text = "DECODE_FAIL"
 
-                        safe_text = sanitize_filename(qr_text, max_len=60)
-                        qr_file = (
-                            f"{image_name}_pair{pair_id}_QR_idx{qr['idx']}_{safe_text}.jpg"
+                        crop_files = save_pair_crops(
+                            roi_dir,
+                            image_name,
+                            pair_id,
+                            qr["idx"],
+                            qr_text,
+                            qr_crop=qr_crop,
+                            pts_final=pts_final,
+                            pts_combo=pts_combo,
+                            pts_l170=pts_l170,
+                            pts_raw_final=pts_raw_final,
                         )
-                        pts_file = f"{image_name}_pair{pair_id}_PTS_QRcode_{safe_text}.jpg"
-                        pts_combo_file = (
-                            f"{image_name}_pair{pair_id}_PTS_combo_QRcode_{safe_text}.jpg"
-                        )
-                        pts_l170_file = (
-                            f"{image_name}_pair{pair_id}_PTS_l170_full_QRcode_{safe_text}.jpg"
-                        )
-                        pts_raw_file = (
-                            f"{image_name}_pair{pair_id}_PTS_raw_QRcode_{safe_text}.jpg"
-                        )
-                        qr_path = roi_dir / qr_file
-                        pts_path = roi_dir / pts_file
-                        pts_combo_path = roi_dir / pts_combo_file
-                        pts_l170_path = roi_dir / pts_l170_file
-                        pts_raw_path = roi_dir / pts_raw_file
-                        if not cv2.imwrite(str(qr_path), qr_crop):
-                            raise IOError(f"Failed to save QR crop: {qr_path}")
-                        if not cv2.imwrite(str(pts_path), pts_final):
-                            raise IOError(f"Failed to save PTS crop: {pts_path}")
-                        if not cv2.imwrite(str(pts_combo_path), pts_combo):
-                            raise IOError(
-                                f"Failed to save pre-normalization PTS crop: {pts_combo_path}"
-                            )
-                        if not cv2.imwrite(str(pts_l170_path), pts_l170):
-                            raise IOError(
-                                f"Failed to save full-width L=170 PTS crop: {pts_l170_path}"
-                            )
-                        if not cv2.imwrite(str(pts_raw_path), pts_raw_final):
-                            raise IOError(f"Failed to save raw PTS crop: {pts_raw_path}")
 
                         counters["qr_crops"] += 1
                         counters["pts_crops"] += 1
@@ -1244,11 +1361,7 @@ def run_pipeline(
                                 "pts_conf": f"{pts['conf']:.6f}",
                                 "qr_text": qr_text,
                                 "decode_method": decode_method,
-                                "qr_file": qr_file,
-                                "pts_file": pts_file,
-                                "pts_combo_file": pts_combo_file,
-                                "pts_l170_file": pts_l170_file,
-                                "pts_raw_file": pts_raw_file,
+                                **crop_files,
                                 "pts_preprocess": (
                                     "perspective_plus_illumination_plus_median_l_170_plus_side_trim_12px"
                                 ),
@@ -1277,77 +1390,12 @@ def run_pipeline(
                     row["status"] = "processed" if row["pts_crops"] else "crop_failed"
                     image_summary_rows.append(row)
 
-                mapping_csv = roi_dir / "qr_pts_mapping.csv"
-                write_csv(
+                (
                     mapping_csv,
-                    [
-                        "image",
-                        "pair_id",
-                        "qr_obb_idx",
-                        "pts_obb_idx",
-                        "match_cost",
-                        "match_method",
-                        "qr_conf",
-                        "pts_conf",
-                        "qr_text",
-                        "decode_method",
-                        "qr_file",
-                        "pts_file",
-                        "pts_combo_file",
-                        "pts_l170_file",
-                        "pts_raw_file",
-                        "pts_preprocess",
-                        "pts_source_median_l",
-                        "pts_target_median_l",
-                        "pts_brightness_gain",
-                        "pts_side_trim_px",
-                    ],
-                    mapping_rows,
-                )
-                candidate_selection_csv = roi_dir / "candidate_selection.csv"
-                write_csv(
                     candidate_selection_csv,
-                    [
-                        "image",
-                        "stage",
-                        "obb_idx",
-                        "class_id",
-                        "confidence",
-                        "center_x",
-                        "center_y",
-                        "sample_no",
-                        "qr_text",
-                        "decode_method",
-                        "decode_seconds",
-                        "candidate_file",
-                        "selected",
-                        "selection_reason",
-                        "selection_score",
-                        "selection_status",
-                    ],
-                    candidate_selection_rows,
-                )
-                image_summary_csv = roi_dir / "image_detection_summary.csv"
-                write_csv(
                     image_summary_csv,
-                    [
-                        "image",
-                        "image_file",
-                        "status",
-                        "count_issue",
-                        "match_method",
-                        "qr_detections",
-                        "pts_detections",
-                        "qr_selected",
-                        "pts_selected",
-                        "selection_status",
-                        "matched_pairs",
-                        "qr_crops",
-                        "pts_crops",
-                        "decoded_qr",
-                        "decode_failures",
-                    ],
-                    image_summary_rows,
+                ) = write_detection_csvs(
+                    roi_dir, mapping_rows, candidate_selection_rows, image_summary_rows
                 )
                 elapsed = round(time.perf_counter() - start, 2)
                 summary = {
