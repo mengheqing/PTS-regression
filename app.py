@@ -171,6 +171,8 @@ def run_command(job_id: str, command: List[str], stage: str) -> None:
     append_job_message(job_id, f"开始{stage}：{' '.join(command[1:])}")
     logger.info("Job %s starts %s", job_id, stage)
     child_env = os.environ.copy()
+    # Match the UTF-8 decoder used for the subprocess output below.
+    child_env["PYTHONIOENCODING"] = "utf-8"
     for variable in SINGLE_THREAD_ENV_VARS:
         child_env[variable] = "1"
     process = subprocess.Popen(
