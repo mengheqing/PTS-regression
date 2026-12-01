@@ -888,6 +888,42 @@ def get_internal_inference_time(results) -> tuple[float | None, int]:
     return round(sum(values) / 1000.0, 4), len(values)
 
 
+def extract_obb_candidates(obb_detections) -> tuple[list[dict], list[dict]]:
+    """Convert YOLO OBB detections to QR and PTS lists in detection order."""
+    obb_infos = []
+    for obb_index, obb in enumerate(obb_detections):
+        class_id = int(obb.cls[0].item())
+        if class_id not in (CLS_QR, CLS_PTS):
+            continue
+        quad = (
+            obb.xyxyxyxy[0]
+            .cpu()
+            .numpy()
+            .reshape(4, 2)
+            .astype(np.float32)
+        )
+        rect = cv2.minAreaRect(quad)
+        obb_infos.append(
+            {
+                "idx": obb_index,
+                "cls_id": class_id,
+                "conf": float(obb.conf[0].item()),
+                "quad": quad,
+                "rect": rect,
+                "center": rect[0],
+                "theta": long_edge_angle_from_rect(rect),
+            }
+        )
+
+    qr_raw_list = [
+        item for item in obb_infos if item["cls_id"] == CLS_QR
+    ]
+    pts_raw_list = [
+        item for item in obb_infos if item["cls_id"] == CLS_PTS
+    ]
+    return qr_raw_list, pts_raw_list
+
+
 def run_pipeline(
     source_path: Path,
     model_path: Path,
@@ -997,37 +1033,7 @@ def run_pipeline(
                         continue
 
                     counters["images_with_detections"] += 1
-                    obb_infos = []
-                    for obb_index, obb in enumerate(result.obb):
-                        class_id = int(obb.cls[0].item())
-                        if class_id not in (CLS_QR, CLS_PTS):
-                            continue
-                        quad = (
-                            obb.xyxyxyxy[0]
-                            .cpu()
-                            .numpy()
-                            .reshape(4, 2)
-                            .astype(np.float32)
-                        )
-                        rect = cv2.minAreaRect(quad)
-                        obb_infos.append(
-                            {
-                                "idx": obb_index,
-                                "cls_id": class_id,
-                                "conf": float(obb.conf[0].item()),
-                                "quad": quad,
-                                "rect": rect,
-                                "center": rect[0],
-                                "theta": long_edge_angle_from_rect(rect),
-                            }
-                        )
-
-                    qr_raw_list = [
-                        item for item in obb_infos if item["cls_id"] == CLS_QR
-                    ]
-                    pts_raw_list = [
-                        item for item in obb_infos if item["cls_id"] == CLS_PTS
-                    ]
+                    qr_raw_list, pts_raw_list = extract_obb_candidates(result.obb)
                     row["qr_detections"] = len(qr_raw_list)
                     row["pts_detections"] = len(pts_raw_list)
 
