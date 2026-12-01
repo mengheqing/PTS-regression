@@ -35,7 +35,6 @@ from pathlib import Path
 import cv2
 import numpy as np
 import torch
-from scipy.optimize import linear_sum_assignment
 from ultralytics import YOLO
 
 
@@ -61,11 +60,9 @@ CLS_PTS = 1
 EXPECTED_OBJECTS_PER_CLASS = 4
 
 CONF_TH = 0.6
-IMGSZ = 1536
-PAIR_METHOD = "pca_order_then_center_distance"
-DMAX_RATIO = 0.36
-PCA_ORDER_WEIGHT = 0.05
-MAX_COST = 1.05
+IMGSZ = 1024
+PAIR_METHOD = "pca_column_alignment"
+POSITION_TOLERANCE_RATIO = 0.5
 CLASS_SIZES = {
     CLS_QR: (900, 900),
     CLS_PTS: (200, 600),
@@ -637,66 +634,61 @@ def common_pca_axis(qr_list: list[dict], pts_list: list[dict]) -> np.ndarray:
     return axis / norm if norm >= 1e-6 else np.asarray([1.0, 0.0], dtype=np.float32)
 
 
-def pca_order_indices(items: list[dict], axis: np.ndarray) -> list[int]:
-    projections = [
-        (float(np.dot(np.asarray(item["center"], dtype=np.float32), axis)), index)
-        for index, item in enumerate(items)
-    ]
-    return [
-        index
-        for _, index in sorted(projections, key=lambda value: (value[0], value[1]))
-    ]
-
-
 def pair_qr_pts(
     qr_list: list[dict],
     pts_list: list[dict],
-    dmax_ratio: float = DMAX_RATIO,
-    pca_order_weight: float = PCA_ORDER_WEIGHT,
-    max_cost: float = MAX_COST,
 ) -> list[tuple[int, int, float]]:
-    """Match the four QR and four PTS detections using PCA order and distance."""
+    """Match corresponding columns along the direction of the QR row."""
     if (
         len(qr_list) != EXPECTED_OBJECTS_PER_CLASS
         or len(pts_list) != EXPECTED_OBJECTS_PER_CLASS
     ):
         return []
 
-    all_centers = np.asarray(
-        [item["center"] for item in qr_list + pts_list], dtype=np.float32
+    axis = common_pca_axis(qr_list, [])
+    across_axis = np.asarray([-axis[1], axis[0]], dtype=np.float32)
+    qr_centers = np.asarray([item["center"] for item in qr_list], dtype=np.float32)
+    pts_centers = np.asarray([item["center"] for item in pts_list], dtype=np.float32)
+    qr_positions = qr_centers @ axis
+    pts_positions = pts_centers @ axis
+    qr_order = np.argsort(qr_positions, kind="stable")
+    pts_order = np.argsort(pts_positions, kind="stable")
+
+    column_spacing = float(
+        min(
+            np.diff(qr_positions[qr_order]).min(),
+            np.diff(pts_positions[pts_order]).min(),
+        )
     )
-    diagonal = float(
-        np.linalg.norm(all_centers.max(axis=0) - all_centers.min(axis=0))
-    ) + 1e-6
-    dmax = dmax_ratio * diagonal
-    axis = common_pca_axis(qr_list, pts_list)
-    qr_order = pca_order_indices(qr_list, axis)
-    pts_order = pca_order_indices(pts_list, axis)
-    qr_rank = {index: rank for rank, index in enumerate(qr_order)}
-    pts_rank = {index: rank for rank, index in enumerate(pts_order)}
+    if column_spacing <= 1e-6:
+        return []
+    tolerance = POSITION_TOLERANCE_RATIO * column_spacing
+    qr_span = float(qr_positions[qr_order[-1]] - qr_positions[qr_order[0]])
 
-    big = 1e6
-    cost_matrix = np.full((len(qr_list), len(pts_list)), big, dtype=np.float32)
-    for qr_index, qr in enumerate(qr_list):
-        for pts_index, pts in enumerate(pts_list):
-            distance = math.hypot(
-                qr["center"][0] - pts["center"][0],
-                qr["center"][1] - pts["center"][1],
-            )
-            if distance > dmax:
-                continue
-            distance_norm = distance / dmax
-            rank_norm = abs(qr_rank[qr_index] - pts_rank[pts_index]) / 3.0
-            cost_matrix[qr_index, pts_index] = (
-                distance_norm + pca_order_weight * rank_norm
-            )
+    offsets = pts_centers[pts_order] - qr_centers[qr_order]
+    column_offsets = offsets @ axis
+    row_offsets = offsets @ across_axis
+    typical_row_offset = float(np.median(row_offsets))
 
-    rows, columns = linear_sum_assignment(cost_matrix)
-    return [
-        (row, column, float(cost_matrix[row, column]))
-        for row, column in zip(rows, columns)
-        if cost_matrix[row, column] < big and cost_matrix[row, column] <= max_cost
-    ]
+    pairs = []
+    for qr_index, pts_index, column_offset, row_offset in zip(
+        qr_order, pts_order, column_offsets, row_offsets
+    ):
+        column_error = abs(float(column_offset))
+        row_offset = float(row_offset)
+        row_gap = abs(row_offset)
+        # The PTS windows should form one row on the same side of the QR row.
+        if (
+            column_error >= tolerance
+            or row_offset * typical_row_offset <= 0
+            or abs(row_offset - typical_row_offset) > tolerance
+            or row_gap > qr_span
+        ):
+            continue
+        cost = column_error / column_spacing + row_gap / qr_span
+        pairs.append((int(qr_index), int(pts_index), cost))
+
+    return sorted(pairs)
 
 
 def linear_layout_score(items: list[dict]) -> float:
@@ -1094,6 +1086,10 @@ def run_pipeline(
             print(f"照片数量：{len(source_images)}")
             print(f"设备：{device}")
             print(f"conf={conf}, imgsz={imgsz}")
+            print(
+                f"match_method={PAIR_METHOD}, "
+                f"position_tolerance_ratio={POSITION_TOLERANCE_RATIO:g}"
+            )
             print(f"pyzbar 可用：{PYZBAR_OK}")
             if not model_path.is_file():
                 raise FileNotFoundError(f"YOLO model file does not exist: {model_path}")
@@ -1275,6 +1271,10 @@ def run_pipeline(
                         )
 
                     pairs = pair_qr_pts(qr_list, pts_list)
+                    print(
+                        f"{image_name} 同列配对通过 "
+                        f"{len(pairs)}/{EXPECTED_OBJECTS_PER_CLASS} 组"
+                    )
                     if not pairs:
                         row["status"] = "no_valid_pair"
                         row["count_issue"] = "count_ok_but_pair_failed"
