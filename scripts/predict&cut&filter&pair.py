@@ -753,7 +753,7 @@ def select_qr_candidates(qr_records: list[dict]) -> tuple[list[dict], str]:
             )
         return [], "qr_extra_without_complete_sample_set"
 
-    scored = []
+    best_selection = None
     for combo in product(*(grouped[sample_no] for sample_no in grouped)):
         combo_list = list(combo)
         layout_score = linear_layout_score(combo_list)
@@ -761,14 +761,15 @@ def select_qr_candidates(qr_records: list[dict]) -> tuple[list[dict], str]:
             continue
         mean_conf = float(np.mean([item["conf"] for item in combo_list]))
         score = layout_score + 0.10 * (1.0 - mean_conf)
-        scored.append((score, combo_list))
+        if best_selection is None or score < best_selection[0]:
+            best_selection = (score, combo_list)
 
-    if not scored:
+    if best_selection is None:
         for record in qr_records:
             record["_selection_reason"] = "qr_sample_layout_ambiguous"
         return [], "qr_sample_layout_ambiguous"
 
-    best_score, best_combo = min(scored, key=lambda item: item[0])
+    best_score, best_combo = best_selection
     selected_ids = {id(record) for record in best_combo}
     for record in qr_records:
         record["_selection_selected"] = id(record) in selected_ids
@@ -802,7 +803,7 @@ def select_pts_candidates(
             record["_selection_reason"] = "exact_pts_count"
         return list(pts_list), "exact_pts_count"
 
-    scored = []
+    best_selection = None
     for combo in combinations(pts_list, EXPECTED_OBJECTS_PER_CLASS):
         combo_list = list(combo)
         layout_score = linear_layout_score(combo_list)
@@ -814,14 +815,15 @@ def select_pts_candidates(
         pair_cost = float(np.mean([pair[2] for pair in pairs]))
         mean_conf = float(np.mean([item["conf"] for item in combo_list]))
         score = layout_score + pair_cost + 0.10 * (1.0 - mean_conf)
-        scored.append((score, combo_list))
+        if best_selection is None or score < best_selection[0]:
+            best_selection = (score, combo_list)
 
-    if not scored:
+    if best_selection is None:
         for record in pts_list:
             record["_selection_reason"] = "pts_layout_or_pairing_ambiguous"
         return [], "pts_layout_or_pairing_ambiguous"
 
-    best_score, best_combo = min(scored, key=lambda item: item[0])
+    best_score, best_combo = best_selection
     selected_ids = {id(record) for record in best_combo}
     for record in pts_list:
         record["_selection_selected"] = id(record) in selected_ids
