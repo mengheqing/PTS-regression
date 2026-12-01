@@ -569,7 +569,7 @@
           no_camera_device: "没有检测到摄像头设备",
           camera_in_use: "摄像头可能被其他程序占用",
           camera_open_failed: "无法打开摄像头：",
-          confirm_clear: "确定清除所有检测历史？",
+          confirm_clear: "确定清除中英文页面共享的检测历史？",
           no_history_records: "暂无历史记录",
           no_paired_results: "无配对结果",
           exit_msg: "请手动关闭标签页",
@@ -672,7 +672,7 @@
           no_camera_device: "No camera device detected",
           camera_in_use: "The camera may be in use by another application",
           camera_open_failed: "Unable to open camera: ",
-          confirm_clear: "Are you sure you want to clear all detection history?",
+          confirm_clear: "Clear the detection history shared by the Chinese and English pages?",
           no_history_records: "No history records",
           no_paired_results: "No paired results",
           exit_msg: "Please close this tab manually",
@@ -785,8 +785,9 @@
       var CONFIG = {
         predictionEndpoint: "/api/predict-ri",
         jobEndpoint: "/api/jobs/",
-        historyKey: "detectHistory_mobile_test_" + lang,
-        maxHistoryItems: 20,
+        historyKey: "detectHistory_mobile_test_shared",
+        legacyHistoryKeys: ["detectHistory_mobile_test_cn", "detectHistory_mobile_test_en"],
+        maxHistoryItems: 40,
         cameraRatio: 3 / 4,
         jpegQuality: 0.95,
         localFilePrefix: "photo+",
@@ -1321,9 +1322,45 @@
       }
 
       // ------ 历史记录 ------
+      function readHistory(key) {
+        try {
+          var stored = localStorage.getItem(key);
+          if (stored === null) return null;
+          var items = JSON.parse(stored);
+          if (!Array.isArray(items)) return [];
+          return items.filter(function(item) {
+            return item && typeof item === "object" && !Array.isArray(item);
+          });
+        } catch (e) {
+          return [];
+        }
+      }
+
       function getHistory() {
-        try { return JSON.parse(localStorage.getItem(CONFIG.historyKey) || "[]"); }
-        catch (e) { return []; }
+        var shared = readHistory(CONFIG.historyKey);
+        if (shared !== null) return shared;
+
+        // Use both legacy lists until a save creates the shared history.
+        var seenJobIds = new Set();
+        var merged = [];
+        CONFIG.legacyHistoryKeys.forEach(function(key) {
+          (readHistory(key) || []).forEach(function(item) {
+            var jobId = item.result && item.result.job_id;
+            var sortTime = "";
+            if (typeof jobId === "string" && jobId) {
+              if (seenJobIds.has(jobId)) return;
+              seenJobIds.add(jobId);
+              var timestamp = /^\d{8}_\d{6}(?=_|$)/.exec(jobId);
+              if (timestamp) sortTime = timestamp[0];
+            }
+            merged.push({ item: item, sortTime: sortTime, sourceOrder: merged.length });
+          });
+        });
+        merged.sort(function(a, b) {
+          if (a.sortTime === b.sortTime) return a.sourceOrder - b.sourceOrder;
+          return a.sortTime > b.sortTime ? -1 : 1;
+        });
+        return merged.map(function(record) { return record.item; });
       }
 
       function saveHistory(data) {
@@ -1423,7 +1460,10 @@
 
       function clearHistory() {
         if (!confirm(t.confirm_clear)) return;
-        localStorage.removeItem(CONFIG.historyKey);
+        localStorage.setItem(CONFIG.historyKey, "[]");
+        CONFIG.legacyHistoryKeys.forEach(function(key) {
+          localStorage.removeItem(key);
+        });
         renderHistory();
       }
 
