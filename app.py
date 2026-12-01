@@ -228,6 +228,71 @@ def select_regression_summary(info: Dict[str, Any]) -> Dict[str, Any]:
     return {key: info.get(key, "") for key in keys}
 
 
+def run_detection_stage(
+    job_id: str, input_path: Path, detection_root: Path
+) -> tuple[Path, Dict[str, Any]]:
+    """Run detection and return the mapping CSV and run information."""
+    run_command(
+        job_id,
+        [
+            sys.executable,
+            "-u",
+            str(DETECTION_SCRIPT),
+            "--source",
+            str(input_path),
+            "--model",
+            str(YOLO_MODEL),
+            "--output-root",
+            str(detection_root),
+            "--device",
+            "auto",
+        ],
+        "YOLO11n-OBB 检测、裁剪和配对",
+    )
+    mapping_csv = find_latest_file(detection_root, "qr_pts_mapping.csv")
+    if mapping_csv is None:
+        raise RuntimeError("检测阶段没有生成 qr_pts_mapping.csv。")
+    detection_info_path = find_latest_file(
+        detection_root, "detection_run_info.json"
+    )
+    detection_info = read_json(detection_info_path)
+    return mapping_csv, detection_info
+
+
+def run_regression_stage(
+    job_id: str, mapping_csv: Path, regression_root: Path
+) -> tuple[Path, Dict[str, Any]]:
+    """Run regression on mapped crops and return the prediction CSV and run information."""
+    roi_dir = mapping_csv.parent
+    run_command(
+        job_id,
+        [
+            sys.executable,
+            "-u",
+            str(REGRESSION_SCRIPT),
+            "--roi-dir",
+            str(roi_dir),
+            "--mapping-csv",
+            str(mapping_csv),
+            "--models-dir",
+            str(REGRESSION_MODEL_DIR),
+            "--output-root",
+            str(regression_root),
+            "--device",
+            "auto",
+        ],
+        "ConvNeXt-Tiny 五折 RI 和浓度反推",
+    )
+    result_csv = find_latest_file(regression_root, "ri_cfu_predictions.csv")
+    if result_csv is None:
+        raise RuntimeError("回归阶段没有生成 ri_cfu_predictions.csv。")
+    regression_info_path = find_latest_file(
+        regression_root, "inference_run_info.json"
+    )
+    regression_info = read_json(regression_info_path)
+    return result_csv, regression_info
+
+
 def run_job(job_id: str) -> None:
     job = snapshot_job(job_id)
     if job is None:
@@ -239,31 +304,9 @@ def run_job(job_id: str) -> None:
     try:
         update_job(job_id, status="running", stage="detection", progress=5)
         append_job_message(job_id, "本地任务已启动，准备进行 YOLO11n-OBB 检测。")
-        run_command(
-            job_id,
-            [
-                sys.executable,
-                "-u",
-                str(DETECTION_SCRIPT),
-                "--source",
-                str(input_path),
-                "--model",
-                str(YOLO_MODEL),
-                "--output-root",
-                str(detection_root),
-                "--device",
-                "auto",
-            ],
-            "YOLO11n-OBB 检测、裁剪和配对",
+        mapping_csv, detection_info = run_detection_stage(
+            job_id, input_path, detection_root
         )
-        mapping_csv = find_latest_file(detection_root, "qr_pts_mapping.csv")
-        if mapping_csv is None:
-            raise RuntimeError("检测阶段没有生成 qr_pts_mapping.csv。")
-        roi_dir = mapping_csv.parent
-        detection_info_path = find_latest_file(
-            detection_root, "detection_run_info.json"
-        )
-        detection_info = read_json(detection_info_path)
         update_job(
             job_id,
             progress=52,
@@ -272,32 +315,9 @@ def run_job(job_id: str) -> None:
         )
         append_job_message(job_id, f"已找到 {mapping_csv.name}，开始 ConvNeXt-Tiny 五折 RI 推理。")
 
-        run_command(
-            job_id,
-            [
-                sys.executable,
-                "-u",
-                str(REGRESSION_SCRIPT),
-                "--roi-dir",
-                str(roi_dir),
-                "--mapping-csv",
-                str(mapping_csv),
-                "--models-dir",
-                str(REGRESSION_MODEL_DIR),
-                "--output-root",
-                str(regression_root),
-                "--device",
-                "auto",
-            ],
-            "ConvNeXt-Tiny 五折 RI 和浓度反推",
+        result_csv, regression_info = run_regression_stage(
+            job_id, mapping_csv, regression_root
         )
-        result_csv = find_latest_file(regression_root, "ri_cfu_predictions.csv")
-        if result_csv is None:
-            raise RuntimeError("回归阶段没有生成 ri_cfu_predictions.csv。")
-        regression_info_path = find_latest_file(
-            regression_root, "inference_run_info.json"
-        )
-        regression_info = read_json(regression_info_path)
         rows = read_prediction_rows(result_csv)
         result = {
             "detection": select_detection_summary(detection_info),
