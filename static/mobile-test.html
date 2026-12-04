@@ -181,6 +181,12 @@
       color:#0f172a; font-weight:600;
     }
 
+    .result-table th:first-child,
+    .result-table td:first-child {
+      width:9em;
+      overflow-wrap:anywhere;
+    }
+
     .result-table tr:last-child td { border-bottom:none; }
 
     .concentration { color:#17804d !important; white-space:nowrap; }
@@ -494,7 +500,7 @@
           btn_clear: "清除历史",
           btn_back_history: "返回分析历史",
           camera_title: "拍摄图像",
-          tip_detect: "拍摄卡盒或选择已有的卡盒图像。\n点击“上传并分析”，使用 STRIP-Q 预测各试纸条对应的细菌浓度。",
+          tip_detect: "拍摄或选择一张卡盒照片。\n点击“上传并分析”，预测各试纸条对应的细菌浓度。",
           btn_confirm_capture: "拍摄",
           btn_cancel: "取消",
           btn_retry_perm: "重试",
@@ -601,7 +607,7 @@
           btn_clear: "Clear History",
           btn_back_history: "Back to Analysis History",
           camera_title: "Take a Photo",
-          tip_detect: "Take a photo of the cartridge or select an existing image of it.\nTap \"Upload and Analyze\" to predict the bacterial concentration for each test strip with STRIP-Q.",
+          tip_detect: "Take or select a photo of the cartridge.\nTap \"Upload and Analyze\" to predict the bacterial concentration for each test strip.",
           btn_confirm_capture: "Capture Photo",
           btn_cancel: "Cancel",
           btn_retry_perm: "Retry",
