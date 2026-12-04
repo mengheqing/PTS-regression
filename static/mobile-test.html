@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>检测系统 · 本地测试</title>
+  <title>STRIP-Q</title>
 
   <style>
     * {
@@ -473,209 +473,217 @@
       // ===== 中英文字典 =====
       var i18n = {
         cn: {
-          title_home: "检测系统",
-          title_detect: "拍照识别",
-          title_history: "检测历史",
-          title_detail: "检测详情",
+          title_home: "STRIP-Q",
+          title_detect: "细菌浓度预测",
+          title_history: "分析历史",
+          title_detail: "分析详情",
           label_time: "当前时间",
           label_location: "当前位置",
           label_city: "所在城市",
-          label_preview: "照片预览",
-          label_result: "细菌浓度结果",
-          btn_start: "开始检测",
-          btn_history: "检测历史",
-          btn_exit: "退出程序",
+          label_preview: "图像预览",
+          label_result: "预测结果",
+          btn_start: "开始分析",
+          btn_history: "分析历史",
+          btn_exit: "关闭页面",
           btn_capture: "拍照",
-          btn_select: "选择图片",
-          btn_save: "保存到本地",
-          btn_upload: "上传并识别",
+          btn_select: "选择图像",
+          btn_save: "保存图像",
+          btn_upload: "上传并分析",
           btn_back_home: "返回首页",
-          btn_export: "导出到本地",
+          btn_export: "导出历史",
           btn_clear: "清除历史",
-          btn_back_history: "返回历史",
-          camera_title: "请拍摄照片",
-          tip_detect: "点击\u201C拍照\u201D打开摄像头拍摄，\n或点击\u201C选择图片\u201D从本地选取\n点击\u201C上传并识别\u201D开始检测和浓度换算。",
-          btn_confirm_capture: "确认拍摄",
+          btn_back_history: "返回分析历史",
+          camera_title: "拍摄图像",
+          tip_detect: "拍摄卡盒或选择已有的卡盒图像。\n点击“上传并分析”，使用 STRIP-Q 预测各试纸条对应的细菌浓度。",
+          btn_confirm_capture: "拍摄",
           btn_cancel: "取消",
-          btn_retry_perm: "重新授权",
-          btn_ok_perm: "知道了",
-          loading_default: "正在识别中...",
-          empty_photo: "暂无照片",
-          empty_result: "暂无结果",
-          no_history: "暂无检测历史",
+          btn_retry_perm: "重试",
+          btn_ok_perm: "关闭",
+          loading_default: "正在分析…",
+          empty_photo: "尚未选择图像",
+          empty_result: "暂无预测结果",
+          no_history: "暂无分析历史",
           latitude_acquiring: "纬度：正在获取...",
           longitude_acquiring: "经度：正在获取...",
-          city_acquiring: "正在获取城市...",
-          city_resolving: "正在解析城市...",
+          city_acquiring: "正在获取城市信息…",
+          city_resolving: "正在根据坐标确定所在城市…",
           latitude_requesting: "纬度：请求权限中...",
           longitude_requesting: "经度：请求权限中...",
-          location_waiting: "等待定位成功...",
+          location_waiting: "正在获取位置…",
           latitude_not_supported: "纬度：浏览器不支持",
           longitude_not_supported: "经度：浏览器不支持",
           location_denied: "权限被拒绝",
           location_unavailable: "无法获取",
           location_timeout: "定位超时",
           location_failed: "定位失败",
-          step1_loading: "步骤 1/2：YOLO 检测、裁剪和配对中...",
-          step2_loading: "步骤 2/2：RI 回归和浓度换算中",
-          uploading: "正在上传并进行浓度检测...",
-          loading_completed: "检测完成",
-          loading_failed: "检测失败",
-          poll_failed: "读取任务状态失败：",
-          camera_not_supported: "当前浏览器不支持摄像头调用",
-          camera_opening: "正在打开摄像头...",
-          camera_opened: "摄像头已打开，请确认拍摄",
-          camera_not_open: "摄像头未打开",
-          camera_not_ready: "摄像头画面还没准备好",
-          capture_failed: "拍照失败，请重试",
-          capture_success: "拍照成功，点击上传并识别",
-          photo_cleared: "已清空照片，请重新拍照或选择图片",
-          select_image_first: "请选择图片文件",
-          selected_image: "已选择图片：",
-          no_photo: "请先拍照",
-          no_photo_or_select: "请先拍照或选择图片",
+          step1_loading: "第 1 步（共 2 步）· 正在定位、配对二维码与纸基试纸条，并裁剪感兴趣区域…",
+          step2_loading: "第 2 步（共 2 步）· 正在预测相对强度（RI）并按校准曲线换算细菌浓度…",
+          uploading: "正在上传并分析图像…",
+          loading_completed: "分析完成",
+          loading_failed: "分析失败",
+          poll_failed: "暂时无法获取分析进度，正在重试…",
+          camera_not_supported: "当前浏览器无法访问摄像头。",
+          camera_opening: "正在打开摄像头…",
+          camera_opened: "请对准卡盒并点击“拍摄”。",
+          camera_not_open: "请先打开摄像头。",
+          camera_not_ready: "请等待取景画面显示后再拍摄。",
+          capture_failed: "拍摄失败，请重试。",
+          capture_success: "已拍摄图像。点击“上传并分析”开始分析。",
+          photo_cleared: "已清除所选图像。请重新拍照或选择图像。",
+          select_image_first: "请选择图像文件。",
+          selected_image: "已选择的图像：",
+          no_photo: "请先拍照或选择图像。",
+          no_photo_or_select: "请先拍照或选择图像。",
           image_read_failed: "图片读取失败",
           crop_fetch_failed: "获取裁剪图失败：",
           yolo_error: "YOLO 服务响应异常：",
           yolo_failed: "YOLO 检测失败：",
           recognize_error: "浓度服务响应异常：",
-          upload_failed: "上传或浓度检测失败：",
+          upload_failed: "无法上传图像或完成分析。请重试。",
           detections_label: "检测框：",
           no_target: "未检测到目标",
-          no_result: "无检测结果",
-          recognize_failed: "浓度推理失败",
+          no_result: "无预测结果",
+          recognize_failed: "浓度预测失败",
           qr_decode_failed: "二维码解码失败",
-          not_recognized: "未生成浓度",
-          no_concentration: "未提供浓度",
+          not_recognized: "未生成预测值",
+          no_concentration: "预测值不可用",
           sample_id: "Sample ID",
           results: "Results",
-          th_sample_id: "Sample ID",
-          th_results: "细菌浓度",
-          permission_camera_title: "摄像头权限被拒绝",
-          permission_camera_body: "请检查以下事项以确保摄像头正常工作：\n",
-          permission_camera_li1: "操作系统\u201C设置 > 隐私 > 相机\u201D中允许浏览器访问摄像头",
-          permission_camera_li2: "浏览器站点权限：地址栏左侧锁图标 > 网站权限 > 摄像头设为\u201C允许\u201D",
-          permission_camera_li3: "<strong>当前页面未使用 HTTPS</strong>，部分浏览器要求安全连接才能调用摄像头",
-          permission_camera_li4: "确认没有其他应用正在占用摄像头",
-          permission_camera_retry: "\n完成设置后，请点击下方\u201C重新授权\u201D按钮重试。",
-          permission_location_title: "定位权限被拒绝",
-          permission_location_body: "请检查以下事项以确保获取位置：\n",
-          permission_location_li1: "操作系统\u201C设置 > 隐私 > 位置\u201D中允许浏览器获取位置",
-          permission_location_li2: "浏览器站点权限：地址栏左侧锁图标 > 网站权限 > 位置设为\u201C允许\u201D",
-          permission_location_li3: "<strong>当前页面未使用 HTTPS</strong>，部分浏览器要求安全连接才能获取位置",
-          permission_location_li4: "确保设备定位服务已开启（GPS/Wi-Fi）",
-          permission_location_retry: "\n完成设置后，请点击下方\u201C重新授权\u201D按钮重试。",
-          camera_permission_denied: "摄像头权限被拒绝",
-          no_camera_device: "没有检测到摄像头设备",
-          camera_in_use: "摄像头可能被其他程序占用",
-          camera_open_failed: "无法打开摄像头：",
-          confirm_clear: "确定清除中英文页面共享的检测历史？",
-          no_history_records: "暂无历史记录",
-          no_paired_results: "无配对结果",
-          exit_msg: "请手动关闭标签页",
+          th_sample_id: "样本编号",
+          th_results: "预测细菌浓度",
+          permission_camera_title: "无法访问摄像头",
+          permission_camera_body: "请检查摄像头访问权限。",
+          permission_camera_li1: "在设备的隐私设置中允许浏览器访问摄像头。",
+          permission_camera_li2: "在浏览器的站点权限中允许此网站访问摄像头。",
+          permission_camera_li3: "<strong>当前页面未使用 HTTPS。</strong> 部分浏览器仅允许通过安全连接访问摄像头。",
+          permission_camera_li4: "关闭可能正在使用摄像头的其他应用。",
+          permission_camera_retry: "完成设置后，点击“重试”。",
+          permission_location_title: "无法获取位置",
+          permission_location_body: "请检查位置访问权限。",
+          permission_location_li1: "在设备的隐私设置中允许浏览器获取位置。",
+          permission_location_li2: "在浏览器的站点权限中允许此网站获取位置。",
+          permission_location_li3: "<strong>当前页面未使用 HTTPS。</strong> 部分浏览器仅允许通过安全连接获取位置。",
+          permission_location_li4: "确认设备已开启定位服务。",
+          permission_location_retry: "完成设置后，点击“重试”。",
+          camera_permission_denied: "摄像头访问权限被拒绝。",
+          no_camera_device: "未检测到可用的摄像头。",
+          camera_in_use: "无法读取摄像头画面。请检查摄像头是否被其他应用占用。",
+          camera_open_failed: "无法打开摄像头。",
+          confirm_clear: "确定清除中英文页面共享的所有分析记录？",
+          no_history_records: "暂无可导出的分析记录。",
+          no_paired_results: "无二维码与纸基试纸条的配对结果。",
+          exit_msg: "请关闭当前浏览器标签页。",
+          city_unknown: "未知",
+          label_qr_count: "二维码：",
+          label_strip_count: "纸基试纸条：",
+          upload_too_large: "上传请求超过 50 MiB。请压缩图像后重试。",
           locale: "zh-CN"
         },
         en: {
-          title_home: "QRcode-Guided PTS Detection System",
-          title_detect: "Image-Based Recognition",
-          title_history: "Detection History",
-          title_detail: "Detection Details",
+          title_home: "STRIP-Q",
+          title_detect: "Bacterial Concentration Prediction",
+          title_history: "Analysis History",
+          title_detail: "Analysis Details",
           label_time: "Current Time",
           label_location: "Current Location",
           label_city: "City",
           label_preview: "Image Preview",
-          label_result: "Bacterial Concentration Results",
-          btn_start: "Start Detection",
-          btn_history: "Detection History",
-          btn_exit: "Exit",
-          btn_capture: "Capture",
-          btn_select: "Select an Image",
-          btn_save: "Save Locally",
+          label_result: "Prediction Results",
+          btn_start: "Start Analysis",
+          btn_history: "Analysis History",
+          btn_exit: "Close Page",
+          btn_capture: "Take Photo",
+          btn_select: "Select Image",
+          btn_save: "Save Image",
           btn_upload: "Upload and Analyze",
           btn_back_home: "Back to Home",
-          btn_export: "Export",
+          btn_export: "Export History",
           btn_clear: "Clear History",
-          btn_back_history: "Back to History",
-          camera_title: "Capture Image",
-          tip_detect: "1. Tap \"Capture\" to open the camera, or tap \"Select Image\" to choose a local image\n2. Tap \"Upload and Analyze\" to start detection and concentration estimation.",
-          btn_confirm_capture: "Confirm Image",
+          btn_back_history: "Back to Analysis History",
+          camera_title: "Take a Photo",
+          tip_detect: "Take a photo of the cartridge or select an existing image of it.\nTap \"Upload and Analyze\" to predict the bacterial concentration for each test strip with STRIP-Q.",
+          btn_confirm_capture: "Capture Photo",
           btn_cancel: "Cancel",
-          btn_retry_perm: "Retry Permission",
-          btn_ok_perm: "OK",
-          loading_default: "Analyzing...",
+          btn_retry_perm: "Retry",
+          btn_ok_perm: "Close",
+          loading_default: "Analyzing…",
           empty_photo: "No image selected",
-          empty_result: "No results",
-          no_history: "No detection history",
+          empty_result: "No prediction results",
+          no_history: "No analysis records",
           latitude_acquiring: "Latitude: acquiring...",
           longitude_acquiring: "Longitude: acquiring...",
-          city_acquiring: "Acquiring city...",
-          city_resolving: "Resolving city...",
+          city_acquiring: "Retrieving city information…",
+          city_resolving: "Identifying the city from coordinates…",
           latitude_requesting: "Latitude: requesting permission...",
           longitude_requesting: "Longitude: requesting permission...",
-          location_waiting: "Waiting for location...",
+          location_waiting: "Retrieving location…",
           latitude_not_supported: "Latitude: not supported by browser",
           longitude_not_supported: "Longitude: not supported by browser",
           location_denied: "Permission denied",
           location_unavailable: "Unavailable",
           location_timeout: "Location timeout",
           location_failed: "Location failed",
-          step1_loading: "Step 1/2: YOLO detection, cropping, and pairing...",
-          step2_loading: "Step 2/2: RI regression and concentration estimation",
-          uploading: "Uploading and estimating concentration...",
-          loading_completed: "Detection completed",
-          loading_failed: "Detection failed",
-          poll_failed: "Failed to read task status: ",
-          camera_not_supported: "The current browser does not support camera access.",
-          camera_opening: "Opening camera...",
-          camera_opened: "Camera opened. Please confirm capture.",
-          camera_not_open: "Camera is not open.",
-          camera_not_ready: "Camera preview is not ready yet.",
-          capture_failed: "Capture failed. Please try again.",
-          capture_success: "Image captured. Click \"Upload and Analyze\".",
-          photo_cleared: "Image cleared. Please capture or select a new image.",
-          select_image_first: "Please select an image file.",
+          step1_loading: "Step 1 of 2 · Locating and pairing QR codes and paper test strips, then cropping the regions of interest…",
+          step2_loading: "Step 2 of 2 · Predicting relative intensity (RI) and converting it to bacterial concentration using the calibration curve…",
+          uploading: "Uploading and analyzing the image…",
+          loading_completed: "Analysis complete",
+          loading_failed: "Analysis failed",
+          poll_failed: "Unable to retrieve analysis progress. Retrying…",
+          camera_not_supported: "This browser cannot access the camera.",
+          camera_opening: "Opening the camera…",
+          camera_opened: "Position the camera over the cartridge and tap \"Capture Photo\".",
+          camera_not_open: "Open the camera first.",
+          camera_not_ready: "Wait for the camera preview before taking a photo.",
+          capture_failed: "The photo could not be captured. Try again.",
+          capture_success: "Photo captured. Tap \"Upload and Analyze\" to start the analysis.",
+          photo_cleared: "Image cleared. Take a photo or select another image.",
+          select_image_first: "Select an image file.",
           selected_image: "Selected image: ",
-          no_photo: "Please capture an image first.",
-          no_photo_or_select: "Please capture or select an image first.",
+          no_photo: "Take a photo or select an image first.",
+          no_photo_or_select: "Take a photo or select an image first.",
           image_read_failed: "Failed to read image",
           crop_fetch_failed: "Failed to retrieve cropped image: ",
           yolo_error: "YOLO service response error: ",
           yolo_failed: "YOLO detection failed: ",
           recognize_error: "Concentration service response error: ",
-          upload_failed: "Upload or concentration estimation failed: ",
+          upload_failed: "Unable to upload the image or complete the analysis. Try again.",
           detections_label: "Detections: ",
           no_target: "No target detected",
-          no_result: "No detection results",
-          recognize_failed: "Concentration estimation failed",
+          no_result: "No prediction results",
+          recognize_failed: "Concentration prediction failed",
           qr_decode_failed: "QR code decoding failed",
-          not_recognized: "No concentration generated",
-          no_concentration: "Concentration unavailable",
+          not_recognized: "No prediction generated",
+          no_concentration: "Prediction unavailable",
           sample_id: "Sample ID",
           results: "Results",
           th_sample_id: "Sample ID",
-          th_results: "Bacterial concentration",
-          permission_camera_title: "Camera Permission Denied",
-          permission_camera_body: "Please check the following items to ensure that the camera works properly:\n",
-          permission_camera_li1: "Allow the browser to access the camera in the operating system settings: Settings > Privacy > Camera",
-          permission_camera_li2: "Browser site permissions: lock icon in the address bar > Site permissions > set Camera to \"Allow\"",
-          permission_camera_li3: "<strong>The current page is not using HTTPS</strong>. Some browsers require a secure connection to access the camera.",
-          permission_camera_li4: "Make sure no other application is using the camera.",
-          permission_camera_retry: "\nAfter updating the settings, click \"Retry Permission\" below.",
-          permission_location_title: "Location Permission Denied",
-          permission_location_body: "Please check the following items to enable location access:\n",
-          permission_location_li1: "Allow the browser to access location in the operating system settings: Settings > Privacy > Location",
-          permission_location_li2: "Browser site permissions: lock icon in the address bar > Site permissions > set Location to \"Allow\"",
-          permission_location_li3: "<strong>The current page is not using HTTPS</strong>. Some browsers require a secure connection to access location.",
-          permission_location_li4: "Make sure device location services are enabled, such as GPS or Wi-Fi positioning.",
-          permission_location_retry: "\nAfter updating the settings, click \"Retry Permission\" below.",
-          camera_permission_denied: "Camera Permission Denied",
-          no_camera_device: "No camera device detected",
-          camera_in_use: "The camera may be in use by another application",
-          camera_open_failed: "Unable to open camera: ",
-          confirm_clear: "Clear the detection history shared by the Chinese and English pages?",
-          no_history_records: "No history records",
-          no_paired_results: "No paired results",
-          exit_msg: "Please close this tab manually",
+          th_results: "Predicted Bacterial Concentration",
+          permission_camera_title: "Camera Access Unavailable",
+          permission_camera_body: "Check your camera access settings.",
+          permission_camera_li1: "Allow the browser to access your camera in your device's privacy settings.",
+          permission_camera_li2: "Allow this site to access the camera in the browser's site permissions.",
+          permission_camera_li3: "<strong>This page does not use HTTPS.</strong> Some browsers require a secure connection for camera access.",
+          permission_camera_li4: "Close any other app that may be using the camera.",
+          permission_camera_retry: "After updating the settings, tap \"Retry\".",
+          permission_location_title: "Location Unavailable",
+          permission_location_body: "Check your location access settings.",
+          permission_location_li1: "Allow the browser to access your location in your device's privacy settings.",
+          permission_location_li2: "Allow this site to access your location in the browser's site permissions.",
+          permission_location_li3: "<strong>This page does not use HTTPS.</strong> Some browsers require a secure connection for location access.",
+          permission_location_li4: "Make sure location services are enabled on your device.",
+          permission_location_retry: "After updating the settings, tap \"Retry\".",
+          camera_permission_denied: "Camera access was denied.",
+          no_camera_device: "No camera was detected.",
+          camera_in_use: "Unable to read the camera feed. Check whether another app is using it.",
+          camera_open_failed: "Unable to open the camera.",
+          confirm_clear: "Clear all analysis records shared by the Chinese and English pages?",
+          no_history_records: "No analysis records to export.",
+          no_paired_results: "No QR code and paper test strip pairs.",
+          exit_msg: "Close this browser tab.",
+          city_unknown: "Unknown",
+          label_qr_count: "QR codes: ",
+          label_strip_count: "Paper test strips: ",
+          upload_too_large: "The upload exceeds 50 MiB. Reduce the image size and try again.",
           locale: "en-US"
         }
       };
@@ -717,8 +725,8 @@
       };
 
       function translateCity(cnCity) {
+        if (cnCity === "Unknown") return t.city_unknown;
         if (lang !== "en") return cnCity;
-        if (cnCity === "Unknown") return "Unknown";
         if (cityMap[cnCity]) return cityMap[cnCity];
         // 尝试去掉省份前缀逐级匹配
         var parts = cnCity.split(/省|市|自治区|特别行政区|壮族|回族|维吾尔/);
@@ -729,7 +737,7 @@
             if (key.indexOf(frag) !== -1) return cityMap[key];
           }
         }
-        return "Unknown";
+        return t.city_unknown;
       }
 
       // ===== 应用语言 =====
@@ -860,6 +868,15 @@
         });
       }
 
+      function formatConcentrationNotation(coefficient, exponent) {
+        var digits = "-0123456789";
+        var superscripts = "⁻⁰¹²³⁴⁵⁶⁷⁸⁹";
+        var power = String(exponent).replace(/[-0-9]/g, function(character) {
+          return superscripts[digits.indexOf(character)];
+        });
+        return coefficient.toFixed(1) + " × 10" + power + " CFU/mL";
+      }
+
       function formatScientificConcentration(value) {
         if (value === null || value === undefined || value === "") return "";
         var numeric = Number(String(value).replace(/,/g, "").trim());
@@ -873,7 +890,7 @@
           coefficient = 1;
           exponent += 1;
         }
-        return coefficient.toFixed(1) + "*10^" + exponent + " CFU/mL";
+        return formatConcentrationNotation(coefficient, exponent);
       }
 
       function getPairConcentration(pair) {
@@ -901,9 +918,10 @@
 
         var formattedMatch = String(display).match(/([+-]?(?:\d+\.?\d*|\.\d+))\s*\*\s*10\^\s*([+-]?\d+)/);
         if (formattedMatch) {
-          return Number(formattedMatch[1]).toFixed(1) + "*10^" + Number(formattedMatch[2]) + " CFU/mL";
+          return formatConcentrationNotation(Number(formattedMatch[1]), Number(formattedMatch[2]));
         }
-        return String(display);
+        var decimalMatch = String(display).trim().match(/^([+-]?(?:\d+\.?\d*|\.\d+))\s*CFU\/mL$/i);
+        return decimalMatch ? formatScientificConcentration(decimalMatch[1]) : String(display);
       }
 
       function getPairResultText(pair) {
@@ -916,6 +934,11 @@
         return t.not_recognized;
       }
 
+      function getSampleIdText(pair) {
+        var qrText = pair.qr_text === "DECODE_FAIL" ? "" : pair.qr_text;
+        return qrText || pair.sample_id || "—";
+      }
+
       function buildResultTable(pairs) {
         if (!pairs || pairs.length === 0) {
           return '<div class="result-empty">' + escapeHtml(t.no_result) + '</div>';
@@ -924,11 +947,10 @@
         var html = '<table class="result-table"><thead><tr><th>' + escapeHtml(t.th_sample_id) + '</th><th>' + escapeHtml(t.th_results) + '</th></tr></thead><tbody>';
         sorted.forEach(function(p) {
           var concentration = getPairConcentration(p);
-          var resultText = getPairResultText(p);
           var resultHtml = concentration
-            ? '<span class="concentration">' + escapeHtml(resultText) + '</span>'
-            : '<span style="color:#64748b">' + escapeHtml(resultText) + '</span>';
-          html += '<tr><td>' + escapeHtml(p.qr_text || p.sample_id || "—") + '</td><td>' + resultHtml + '</td></tr>';
+            ? '<span class="concentration">' + escapeHtml(concentration) + '</span>'
+            : '<span style="color:#64748b">' + escapeHtml(getPairResultText(p)) + '</span>';
+          html += '<tr><td>' + escapeHtml(getSampleIdText(p)) + '</td><td>' + resultHtml + '</td></tr>';
         });
         html += '</tbody></table>';
         return html;
@@ -1023,7 +1045,7 @@
         if (!navigator.geolocation) {
           elements.currentLatitude.innerText = t.latitude_not_supported;
           elements.currentLongitude.innerText = t.longitude_not_supported;
-          elements.currentCity.innerText = "Unknown";
+          elements.currentCity.innerText = t.city_unknown;
           state.city = "Unknown";
           return;
         }
@@ -1035,7 +1057,7 @@
             var msg = messages[err.code] || t.location_failed;
             elements.currentLatitude.innerText = (lang === "cn" ? "纬度：" : "Latitude: ") + msg;
             elements.currentLongitude.innerText = (lang === "cn" ? "经度：" : "Longitude: ") + msg;
-            elements.currentCity.innerText = "Unknown";
+            elements.currentCity.innerText = t.city_unknown;
             state.city = "Unknown";
             if (err.code === 1) {
               showPermissionGuide("location");
@@ -1063,12 +1085,12 @@
             elements.currentCity.innerText = translateCity(state.city);
           } else {
             state.city = "Unknown";
-            elements.currentCity.innerText = "Unknown";
+            elements.currentCity.innerText = t.city_unknown;
           }
         } catch (e) {
           console.error(e);
           state.city = "Unknown";
-          elements.currentCity.innerText = "Unknown";
+          elements.currentCity.innerText = t.city_unknown;
         }
       }
 
@@ -1225,7 +1247,7 @@
       function pad(n) { return String(n).padStart(2,"0"); }
       function getCoordInt(v) { return (typeof v === "number" && !Number.isNaN(v)) ? String(Math.trunc(v)) : "unknown"; }
 
-      // ------ 上传识别 ------
+      // ------ 上传并分析 ------
       function buildLocalHistoryRecord(job) {
         var result = job.result || {};
         var detection = result.detection || {};
@@ -1268,9 +1290,10 @@
         var form = new FormData();
         form.append("image", photoBlob, photoBlob.name || "input.jpg");
         var submitResponse = await fetch(CONFIG.predictionEndpoint, { method: "POST", body: form });
+        if (submitResponse.status === 413) throw new Error(t.upload_too_large);
         var submitData = await submitResponse.json();
         if (!submitResponse.ok || !submitData.success) {
-          throw new Error(submitData.error || (t.upload_failed + submitResponse.status));
+          throw new Error(submitData.error || "HTTP " + submitResponse.status);
         }
         return submitData.job_id;
       }
@@ -1278,7 +1301,7 @@
       async function fetchLocalJob(jobId) {
         var response = await fetch(CONFIG.jobEndpoint + encodeURIComponent(jobId));
         var job = await response.json();
-        if (!response.ok || !job.success) throw new Error(job.error || "读取本地任务状态失败");
+        if (!response.ok || !job.success) throw new Error(job.error || "HTTP " + response.status);
         return job;
       }
 
@@ -1289,7 +1312,8 @@
             updateLoadingFromJob(job);
             if (job.status !== "queued" && job.status !== "running") return job;
           } catch (error) {
-            updateLoadingText(t.poll_failed + error.message);
+            console.warn("Could not retrieve the analysis job:", error);
+            updateLoadingText(t.poll_failed);
           }
           await new Promise(function(resolve) { window.setTimeout(resolve, CONFIG.pollInterval); });
         }
@@ -1313,7 +1337,9 @@
           elements.resultBox.innerHTML = buildResultTable(historyRecord.pairs);
           saveHistory(historyRecord);
         } catch (err) {
-          elements.resultBox.innerHTML = '<div class="result-empty">' + escapeHtml(t.upload_failed + err.message) + '</div>';
+          console.error("Image upload or analysis failed:", err);
+          var message = err.message === t.upload_too_large ? t.upload_too_large : t.upload_failed;
+          elements.resultBox.innerHTML = '<div class="result-empty">' + escapeHtml(message) + '</div>';
         } finally {
           state.jobId = null;
           state.isUploading = false;
@@ -1373,6 +1399,11 @@
         localStorage.setItem(CONFIG.historyKey, JSON.stringify(arr.slice(0, CONFIG.maxHistoryItems)));
       }
 
+      function formatDetectionCounts(detection) {
+        return t.label_qr_count + detection.qr_count +
+          " · " + t.label_strip_count + detection.pts_count;
+      }
+
       function renderHistory() {
         var arr = getHistory();
         elements.historyList.innerHTML = "";
@@ -1389,7 +1420,7 @@
 
           var subText = "";
           if (r && r.yolo) {
-            subText = r.yolo.qr_count + " QRcode  " + r.yolo.pts_count + " PTS";
+            subText = formatDetectionCounts(r.yolo);
           }
 
           li.innerHTML = '<div class="history-summary">' + escapeHtml(summaryText) + '</div><div class="history-sub">' + escapeHtml(subText) + '</div>';
@@ -1406,7 +1437,7 @@
         var summaryText = item.time;
         if (item.city) summaryText += " " + translateCity(item.city);
         if (r && r.yolo) {
-          summaryText += "\n" + r.yolo.qr_count + " QRcode  " + r.yolo.pts_count + " PTS";
+          summaryText += "\n" + formatDetectionCounts(r.yolo);
         }
 
         elements.detailSummary.innerText = summaryText;
@@ -1430,13 +1461,13 @@
           lines.push(item.time + (item.city ? " " + translateCity(item.city) : ""));
 
           if (r && r.yolo) {
-            lines.push(r.yolo.qr_count + " QRcode  " + r.yolo.pts_count + " PTS");
+            lines.push(formatDetectionCounts(r.yolo));
             if (r.pairs && r.pairs.length > 0) {
               var sorted = sortPairs(r.pairs);
               lines.push("");
               lines.push(t.th_sample_id + "\t" + t.th_results);
               sorted.forEach(function(p) {
-                lines.push((p.qr_text || p.sample_id || "—") + "\t" + getPairResultText(p));
+                lines.push(getSampleIdText(p) + "\t" + getPairResultText(p));
               });
             } else {
               lines.push(t.no_paired_results);
@@ -1479,7 +1510,7 @@
         } else if (err.name === "NotReadableError") {
           msg = t.camera_in_use;
         } else {
-          msg = t.camera_open_failed + err.message;
+          msg = t.camera_open_failed;
         }
         elements.resultBox.innerHTML = '<div class="result-empty">' + escapeHtml(msg) + '</div>';
       }
