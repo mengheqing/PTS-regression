@@ -1,19 +1,19 @@
 {
   "model": "linear",
-  "calibration_version": "2026-11-30",
+  "calibration_version": "原始",
   "equation": "RI = intercept + slope * lgC_CFU_per_mL",
   "independent_variable": "lgC_CFU_per_mL",
   "independent_variable_definition": "lgC_CFU_per_mL = log10(CFU/mL)",
   "dependent_variable": "RI",
-  "intercept": 0.004111037488404,
-  "intercept_standard_error": 0.00912497988835676,
-  "slope": 0.061846124999556,
-  "slope_standard_error": 0.00223692469225568,
+  "intercept": 0.01596,
+  "intercept_standard_error": 0.01179,
+  "slope": 0.0567,
+  "slope_standard_error": 0.00231,
   "weighting": "instrument (=1/e_i^2)",
-  "residual_sum_of_squares": 3.30773881877157,
-  "pearson_r": 0.995452471291215,
-  "r_squared": 0.990925622599787,
-  "adjusted_r_squared": 0.989629282971185,
+  "residual_sum_of_squares": 0.56828,
+  "pearson_r": 0.99424,
+  "r_squared": 0.98852,
+  "adjusted_r_squared": 0.98688,
   "raw_data_file": "work_curve_points.csv",
   "raw_data_columns": {
     "first": "lgC_CFU_per_mL",
@@ -29,10 +29,10 @@
     1000.0,
     10000000.0
   ],
-  "source": "2026-11-30 Origin 线性.opju, FitLine and [Book1]Sheet1",
+  "source": "用户提供的工作曲线图和原始数据图",
   "notes": [
     "measured_SD 是每个 lgC 点的测量标准差，用于保存误差数据。",
     "工作曲线反推浓度时，RI 应优先限制在拟合工作范围内；超出范围的结果应标记为外推。",
-    "斜率、截距和 R² 取自 Origin 拟合报告。加权残差平方和、参数标准误、相关系数和调整后 R² 由同一组 9 个点按仪器权重核算。"
+    "本文件保存的是图中给出的拟合参数，没有根据截图数据重新拟合。"
   ]
 }
