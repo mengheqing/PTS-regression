@@ -1,267 +1,86 @@
 # PTS-regression
 
-本项目用于完成以下流程：
+STRIP-Q 的四联卡盒照片推理服务。YOLO11n-OBB 定位二维码和试纸条（PTS），按卡盒方向同列配对。ConvNeXt-Tiny 对校正后的试纸条做五折 RI 预测，再由工作曲线换算浓度。二维码用于识别样本和辅助筛选，浓度由图像预测值计算。
 
-```text
-原始照片
-    ↓
-YOLO11n-OBB 检测 QRcode 和 PTS
-    ↓
-QRcode 与 PTS 配对
-    ↓
-二维码解码
-    ↓
-PTS 试纸条裁剪和标准化
-    ↓
-回归模型预测 RI
-    ↓
-根据 RI-浓度工作曲线反推浓度
-    ↓
-输出 xxx CFU/mL
-```
+> 2026-12-12 对照本地 `main` 的 `801023f` 核查。下文描述仓库默认行为。实际部署需另核对服务版本、运行配置、模型和曲线文件。
 
-当前项目先实现“图像预测 RI，再通过工作曲线反推浓度”。二维码主要用于样本识别和 QR/PTS 配对，不应在没有明确实验设计的情况下直接作为浓度输入，以免产生标签泄漏。
+| 要查什么 | 从哪里看 |
+| --- | --- |
+| 结果解读、评估数据、历史取舍 | [项目说明文档](./项目说明文档.md) |
+| 请求流程、接口、配对条件、异常与日志 | [项目架构](./项目架构.md) |
+| 所需文件和可选推理权重 | [模型放置说明](./docs/模型放置说明.md) |
+| 原始曲线、SD 和外推 | [工作曲线说明](./docs/工作曲线说明.md) |
+| 2026 年 8 月的设计目标 | [项目规划](./docs/项目规划.md) |
 
-## 模型放置位置
+## 准备环境和模型
 
-### YOLO11n-OBB 检测模型
-
-将训练好的 YOLO11n-OBB 权重放在：
-
-```text
-D:\PTS-regression\models\detection\yolo11n-obb\weights\best.pt
-```
-
-推荐文件名为 `best.pt`。如果保留原文件名，后续配置文件中的模型路径需要同步修改。
-
-### RI 回归模型
-
-当前已复制的 RI 回归模型是 `ConvNeXt-Tiny` 的 seed37 五折集成模型，完整目录位于：
-
-```text
-D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\
-```
-
-五个 fold 的最佳权重分别位于：
-
-```text
-D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_1\best_model.pth
-D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_2\best_model.pth
-D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_3\best_model.pth
-D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_4\best_model.pth
-D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_5\best_model.pth
-```
-
-同时已经复制了 `config_used.yaml`、`run_info.json`、五个 fold 的训练摘要和测试预测、集成评估结果及训练日志。五个 `last_model.pth` 没有复制，因为当前推理只需要五个 `best_model.pth`。
-
-该模型的训练配置显示：模型为 `convnext_tiny`，输入尺寸为 `256 × 256`，试纸条在推理前使用 `600 × 200` 的尺寸变换，两侧各填充 28 像素，最终采用五个 fold 预测 RI 的均值作为集成 RI，并可使用五个 fold 预测的样本标准差表示模型间波动。
-
-## 工作曲线和标签位置
-
-样本元数据放在：
-
-```text
-D:\PTS-regression\data\metadata\sample_metadata.csv
-```
-
-建议字段包括：
-
-```text
-image_name,qr_text,sample_id,ri,cfu_ml,log10_cfu_ml,batch_id,split
-```
-
-工作曲线数据和拟合参数放在：
-
-```text
-D:\PTS-regression\data\work_curve\
-```
-
-例如：
-
-```text
-work_curve_points.csv
-work_curve_fit.json
-```
-
-## 运行结果和日志
-
-```text
-D:\PTS-regression\runs\detection\
-D:\PTS-regression\runs\regression\
-D:\PTS-regression\runs\inference\
-D:\PTS-regression\logs\
-```
-
-以后每个 Python 程序都应把运行日志保存为 `.txt` 文件，并放在对应实验目录或 `logs` 目录中。
-
-## 当前正式推理脚本
-
-两个正式脚本位于：
-
-```text
-D:\PTS-regression\scripts\predict&cut&filter&pair.py
-D:\PTS-regression\scripts\evaluate_real_test_set_5fold_ensemble_uncertainty_20260812.py
-```
-
-### 第一步：检测、裁剪、配对和二维码解码
-
-默认读取：
-
-```text
-D:\PTS-regression\data\raw_images
-```
-
-默认加载：
-
-```text
-D:\PTS-regression\models\detection\yolo11n-obb\weights\best.pt
-```
-
-PowerShell 中可使用：
+以下命令适用于 Windows PowerShell。在项目目录使用同一个 Python 环境安装依赖和运行程序。
 
 ```powershell
-py -3 "D:\PTS-regression\scripts\predict&cut&filter&pair.py"
+Set-Location -LiteralPath 'D:\PTS-regression'
+python -m pip install -r requirements.txt
 ```
 
-结果会保存到一个新的时间戳目录，例如：
+[requirements.txt](./requirements.txt) 留有 Python 3.9 的历史环境说明，未固定 torch 和 torchvision 版本。旧环境遇到 `check_hostname requires server_hostname` 时，可用 `python -m pip --isolated install --index-url https://pypi.org/simple -r requirements.txt` 排查用户级 pip 配置。`requirements_reference.txt` 仅供追溯。
 
-```text
-D:\PTS-regression\runs\inference\predict_时间戳\yolo11n-obb\roi_results\
-```
+当前 Git 版本未跟踪 `models/` 下的权重和配置。新检出需另行准备以下文件。
 
-其中的 `qr_pts_mapping.csv` 是第二步的输入；`pts_file` 列指向标准化后的 PTS 裁剪图。即使二维码解码失败，只要 PTS 裁剪成功，该 PTS 仍会进入 RI 推理，二维码失败会记录为 `DECODE_FAIL`。
+- 检测使用 `models/detection/yolo11n-obb/weights/best.pt`。
+- 回归使用 `models/regression/ri_model/ConvNeXt-Tiny_5fold_seed37/` 下的 `config_used.yaml` 和 `fold_1` 至 `fold_5` 各自的 `best_model.pth`。使用推理专用权重时也要保留原件。
+- 仓库已包含 [拟合参数](./data/work_curve/work_curve_fit.json) 和 [九个标定点](./data/work_curve/work_curve_points.csv)。[样本元数据模板](./data/metadata/sample_metadata_template.csv) 用于整理标签，推理无需填写。
 
-### 第二步：五折 RI 推理和浓度反推
-
-如果不指定 `--roi-dir`，脚本会自动寻找 `runs\inference` 下最新的 `qr_pts_mapping.csv`：
+## 启动网页
 
 ```powershell
-py -3 "D:\PTS-regression\scripts\evaluate_real_test_set_5fold_ensemble_uncertainty_20260812.py"
+python .\app.py
 ```
 
-也可以明确指定第一步的 ROI 目录：
+默认监听 `0.0.0.0:10086`。本机打开 `http://127.0.0.1:10086/cn/` 或 `http://127.0.0.1:10086/en/`。根地址跳转到中文页。两种语言都使用 [mobile-test.html](./static/mobile-test.html)。按 `Ctrl+C` 停止。
+
+| 环境变量 | [app.py](./app.py) 的行为 |
+| --- | --- |
+| `PTS_LOCAL_HOST`、`PTS_LOCAL_PORT` | 覆盖监听地址和端口。仅在本机调试时，可在启动前设置 `$env:PTS_LOCAL_HOST = '127.0.0.1'` |
+| `PTS_SSL_CERT_FILE`、`PTS_SSL_KEY_FILE` | 均未设置时使用 HTTP。开启 HTTPS 需同时提供有效证书和私钥文件，缺一项或文件不存在会中止启动 |
+| `GEO_APPCODE`、`GEO_API_URL` | 可选的坐标转地址服务及其接口地址。缺少授权码时，有效坐标请求返回 503，照片推理可独立运行 |
+
+上传一张照片后，内置服务同步执行检测和回归，其他请求需等待。网页结果表显示**样本编号和预测细菌浓度**。复核 RI、SD、外推状态和缺失行时，请查任务 CSV。`GET /api/health` 仅核查部分路径，不能确认五折齐全或推理成功。
+
+## 命令行推理
+
+### 从卡盒照片开始
 
 ```powershell
-py -3 "D:\PTS-regression\scripts\evaluate_real_test_set_5fold_ensemble_uncertainty_20260812.py" `
-  --roi-dir "D:\PTS-regression\runs\inference\predict_时间戳\yolo11n-obb\roi_results"
+python '.\scripts\predict&cut&filter&pair.py' --source '.\data\raw_images'
+python '.\scripts\evaluate_real_test_set_5fold_ensemble_uncertainty_20260812.py'
 ```
 
-该脚本只加载以下五个权重：
+检测脚本名含 `&`，请保留引号。`--source` 接受单张图片或目录，只扫描目录第一层。默认 `--conf 0.6`、`--imgsz 1024`。两阶段默认 `--device auto`，优先使用可用的 CUDA，否则用 CPU。
 
-```text
-D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_1\best_model.pth
-D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_2\best_model.pth
-D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_3\best_model.pth
-D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_4\best_model.pth
-D:\PTS-regression\models\regression\ri_model\ConvNeXt-Tiny_5fold_seed37\fold_5\best_model.pth
-```
-
-浓度按原始工作曲线 `CFU/mL = 10^((RI - 0.01596) / 0.0567)` 反算。结果目录如下。
-
-```text
-D:\PTS-regression\runs\regression\RI_CFU_inference_时间戳\ri_cfu_predictions.csv
-```
-
-结果 CSV 同时保存 `ri_predicted`、五折 RI、`ri_model_sd`、工作曲线不确定性、`cfu_ml`、`cfu_display`、95% 区间以及 `ri_cfu_status`。`below_linear_range` 或 `above_linear_range` 表示结果落在当前工作曲线的 `10^3` 到 `10^7 CFU/mL` 线性范围之外，不能当作范围内的可靠定量结果。
-
-脚本运行日志分别写入检测运行目录的 `*.txt` 和回归运行目录的 `run_log.txt`。模型推理脚本要求 Python 环境中具备 PyTorch、TorchVision、timm、PyYAML、Ultralytics、OpenCV、SciPy 和 pyzbar；依赖清单见 `requirements.txt`。
-
-## 本地 Flask 调试网页
-
-### Python 依赖安装说明
-
-当前本机使用 Python 3.9。如果普通的 `pip install -r requirements.txt` 出现 `check_hostname requires server_hostname`，请使用下面这条命令。`--isolated` 只让本次 pip 安装忽略旧的代理配置，不会关闭或修改系统代理：
+第二条命令会在 `runs/inference/` 递归查找**修改时间最新**的 `qr_pts_mapping.csv`。先确认本次检测成功，避免误读旧批次。指定批次时把下面的 `predict_时间戳` 换成实际目录名，或直接使用检测日志中的目录。
 
 ```powershell
-py -3 -m pip --isolated install --user --index-url https://pypi.org/simple --disable-pip-version-check -r "D:\PTS-regression\requirements.txt"
+$roi = '.\runs\inference\predict_时间戳\yolo11n-obb\roi_results'
+python '.\scripts\evaluate_real_test_set_5fold_ensemble_uncertainty_20260812.py' --roi-dir $roi --mapping-csv "$roi\qr_pts_mapping.csv"
 ```
 
-当前环境检查结果为 CPU 版 PyTorch（`torch=2.8.0+cpu`），因此本地推理会使用 CPU。CPU 运行较慢是正常现象，不代表程序出错。
+### 已有单根试纸条图像
 
-服务器端使用 `opencv-python-headless`，因为正式流程只进行图像处理和文件读写，不需要 OpenCV 的图形界面组件；这样可以避免 Linux 服务器缺少 `libGL.so.1` 导致 `import cv2` 失败。
-
-当前阶段使用 Flask 服务运行完整流程。入口文件为：
-
-```text
-D:\PTS-regression\app.py
-```
-
-启动方式：
+只运行回归脚本，将 `--roi-dir` 指向仅含目标裁剪图的文件夹。该路径跳过卡盒检测、配对和光照校正，仍执行模型输入变换。
 
 ```powershell
-py -3 "D:\PTS-regression\app.py"
+python '.\scripts\evaluate_real_test_set_5fold_ensemble_uncertainty_20260812.py' --roi-dir 'D:\已准备的试纸条'
 ```
 
-网页入口：
+若该目录存在 `qr_pts_mapping.csv`，程序优先读取其中的 `pts_file`。无映射时仅扫描当前层，有文件名主体含 `_pts_` 的图片时只选这些图（忽略大小写），否则选全部支持的图片。混放中间图会导致重复或选错输入。独立的 `D:\回归算法` 项目有自己的入口和输出定义。
 
-```text
-中文：http://服务器地址:10086/cn/
-英文：http://服务器地址:10086/en/
-```
+## 找到结果
 
-根地址 `http://服务器地址:10086/` 会跳转到中文移动端入口。旧的
-`/mobile-test/` 和 `/mobile-test/en/` 地址仍然保留为兼容入口，并分别跳转到 `/cn/` 和 `/en/`。
+| 入口 | 默认产物 |
+| --- | --- |
+| 网页 | `runs/web_jobs/<job_id>/` 内有 `input/`、`inference/`、`regression/` 和 `web_job.txt`。服务日志为 `logs/flask_local_*.txt` |
+| 命令行检测 | `runs/inference/predict_*/yolo11n-obb/roi_results/` 内有逐图摘要、候选记录、配对映射和裁剪图 |
+| 命令行回归 | `runs/regression/RI_CFU_inference_*/` 内有 `ri_cfu_predictions.csv`、`inference_run_info.json`、曲线快照和 `run_log.txt` |
 
-网页提交图片后，后端会在单一服务线程中同步完成整条推理流程；请求返回后，页面读取任务最终状态和结果。相关接口为：
+当前原始曲线为 $RI=0.01596+0.0567x$，其中 $x$ 是以 CFU/mL 表示的浓度数值的常用对数。先看 `ri_cfu_status` 和 `is_cfu_extrapolated`。仅在 $3\le x\le7$ 内合成五折与标定两项 SD。重查旧结果时，优先核对对应任务的曲线快照。
 
-```text
-POST /api/predict-ri       提交图片并创建任务
-GET  /api/jobs/<job_id>    查看阶段、进度、后端日志和结果
-GET  /api/health           检查本地脚本和模型路径
-```
-
-单线程服务的处理顺序为：
-
-```text
-上传图片
-    ↓
-YOLO11n-OBB 检测、裁剪、QR/PTS 配对和二维码解码
-    ↓
-ConvNeXt-Tiny 五折 RI 推理
-    ↓
-RI-浓度工作曲线反推
-    ↓
-网页显示 RI、CFU/mL、五折波动和工作曲线范围状态
-```
-
-当前本地服务明确使用单进程、单线程模式（`threaded=False`、`processes=1`）。一次只处理一个 HTTP 请求；如果同时提交多个请求，后到的请求会等待前一个请求完成。YOLO 和回归脚本也会以串行方式依次运行，常见数值计算库的线程数被限制为 1。
-
-本地网页的后台任务目录位于：
-
-```text
-D:\PTS-regression\runs\web_jobs\<job_id>\
-```
-
-每个任务会保存上传图片、完整任务日志、配对 CSV 和 RI/浓度 CSV。Flask 自身的日志位于 `D:\PTS-regression\logs\flask_local_时间戳.txt`。本地模式不读取 `GEO_APPCODE`，不使用原项目的云端逆地理编码，也不需要 TLS 证书。
-
-原项目网页已保留为参考备份：
-
-```text
-D:\PTS-regression\static\reference\index.html
-D:\PTS-regression\static\reference\index-EN-US.html
-```
-
-### 手机端网页
-
-当前网页默认使用移动端布局。中文和英文入口分别为：
-
-```text
-http://服务器地址:10086/cn/
-http://服务器地址:10086/en/
-```
-
-该页面保留原页面的首页、拍照、选择图片、保存照片、定位、历史记录、详情、导出和权限引导功能，但上传后调用当前的 `/api/predict-ri` 任务接口。结果项和历史记录中的结果统一显示为 `5.0*10^5 CFU/mL` 形式；手机端测试历史使用独立的浏览器本地存储空间，不会覆盖旧二分类页面的历史记录。
-
-## 当前复制的参考文件
-
-从 `D:\pts-pn-recognize` 复制来的文件位于：
-
-```text
-D:\PTS-regression\src\detection\reference_yolo_recognize.py
-D:\PTS-regression\src\regression\reference_classification_recognize.py
-D:\PTS-regression\src\service\reference_app.py
-D:\PTS-regression\static\
-D:\PTS-regression\docs\reference\
-```
-
-这些文件用于保留原项目的检测、裁剪、二维码解码、前端接口和模型集成思路。`reference_classification_recognize.py` 是原来的阴阳性分类代码，不是 RI 回归代码，后续不会直接作为回归模型使用。
+`src/`、`static/reference/`、`docs/reference/` 和 `experiments/` 保留旧代码、历史说明与离线对照。正式网页入口及脚本调用关系见[项目架构](./项目架构.md)。
