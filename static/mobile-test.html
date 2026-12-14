@@ -200,29 +200,42 @@
     </header>
 
     <div class="instrument">
-      <svg class="strip-art" viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <svg class="strip-art" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1881 836">
         <defs>
-          <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
-            <path d="M16 0H0V16" fill="none" stroke="#91ddd0" stroke-opacity=".16"/>
+          <pattern id="grid" width="76" height="76" patternUnits="userSpaceOnUse">
+            <path d="M0 0H76M0 0V76" stroke="#20474f" stroke-width="3"/>
           </pattern>
-          <g id="strip">
-            <rect width="192" height="15" rx="3" fill="#ebfaf7"/>
-            <path d="M3 0h43v15H3Q0 15 0 12V3Q0 0 3 0" fill="#63d3bd"/>
-            <path d="M141 0h48q3 0 3 3v9q0 3-3 3h-48z" fill="#b7d9da"/>
-            <path d="M100 0v15" stroke="#e88f80" stroke-width="5"/>
+          <g id="base">
+            <rect width="925" height="68" rx="3" fill="#eaf9f8"/>
+            <path fill="#fff" d="M3 0H195V68H3Q0 68 0 65V3Q0 0 3 0"/>
+            <path fill="#267bfa" d="M728 0H922Q925 0 925 3V65Q925 68 922 68H728Z"/>
+            <path fill="#ee907f" d="M468 0h33v68h-33z"/>
+            <path fill="#000000" d="M207 34L228.6 21.52 230.4 31H278.4L279.6 37H231.6L233.4 46.48Z"/>
           </g>
+          <rect id="t" x="323" width="33" height="68" fill="#ee907f"/>
         </defs>
-        <rect width="360" height="160" fill="url(#grid)"/>
-        <g fill="none" stroke="#74dfc6">
-          <circle cx="180" cy="80" r="121" opacity=".22"/>
-          <circle cx="180" cy="80" r="136" opacity=".4" stroke-dasharray="1 6" stroke-width="5"/>
-          <path d="M26 80h16m-8-8v16m284-8h16m-8-8v16"/>
+        <rect width="100%" height="100%" fill="#0d2d35"/>
+        <rect width="100%" height="100%" fill="url(#grid)"/>
+        <g fill="none" stroke="#86eedb">
+          <circle cx="940" cy="418" r="589" stroke-width="2" opacity=".55"/>
+          <circle cx="940" cy="418" r="665" stroke-width="25" stroke-dasharray="4 37.78318"/>
+          <path d="M192 418h70m-35-35v70M1618 418h70m-35-35v70" stroke-width="5"/>
         </g>
-        <g transform="rotate(-12 180 80)">
-          <use href="#strip" x="96" y="41"/>
-          <use href="#strip" x="88" y="62"/>
-          <use href="#strip" x="80" y="83"/>
-          <use href="#strip" x="72" y="104"/>
+        <g transform="translate(496 319) matrix(1 -.2 0 1 0 0)">
+          <use xlink:href="#base"/>
+          <use xlink:href="#t" opacity="0.25"/>
+        </g>
+        <g transform="translate(488 417) matrix(1 -.2 0 1 0 0)">
+          <use xlink:href="#base"/>
+          <use xlink:href="#t" opacity="0.5"/>
+        </g>
+        <g transform="translate(480 515) matrix(1 -.2 0 1 0 0)">
+          <use xlink:href="#base"/>
+          <use xlink:href="#t" opacity="0.75"/>
+        </g>
+        <g transform="translate(472 613) matrix(1 -.2 0 1 0 0)">
+          <use xlink:href="#base"/>
+          <use xlink:href="#t" opacity="1"/>
         </g>
       </svg>
 
